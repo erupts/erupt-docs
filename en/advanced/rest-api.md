@@ -119,3 +119,14 @@ mvn -pl erupt-test -Popenapi process-classes
 | `POST /erupt-api/excel/export/{erupt}?format=csv` | Pick the export format with the `format` query parameter; Excel when absent. `ids` exports only the given primary keys |
 
 The cell edit endpoint `POST /erupt-api/data/modify/{erupt}/update-cell` is described under [@Power cellEdit](/en/annotation/power#celledit-in-table-cell-editing), and the header scope endpoints `GET/POST /erupt-api/scope` under [@EruptScope](/en/annotation/erupt-scope#api).
+
+### Batch Read by Primary Key <Badge type="tip" text="v2.5.0+" /> {#batch-read}
+
+```
+POST /erupt-api/data/batch/{erupt}
+Body: ["1", "2", "3"]
+```
+
+Answers the records of several primary keys in one call, in the order asked for; a key with no record is left out. Each record has the shape `GET /erupt-api/data/{erupt}/{id}` returns (a map keyed by field name). It requires edit or view-details permission, and every key passes the row permission check. The sheet view reads its rows with it instead of one call per row.
+
+On the data source side it is `IEruptDataService.findDataByIds`: JPA, JDBC, MongoDB and the designer store answer with a single `IN` query (keys in chunks of 500); a custom data source calls `findDataById` once per key by default, see [Custom Data Source](/en/advanced/custom-datasource#find-data-by-ids). Models on erupt-cloud nodes are served too, see [Cloud Server](/en/modules/cloud-server#batch-read).

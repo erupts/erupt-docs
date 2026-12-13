@@ -15,6 +15,8 @@ Two levels:
 | | Value | Extra payload such as a color or number |
 | | Sort | Order in the dropdown |
 
+![Dictionary list](/upms/dict-list.png)
+
 Open **Dict Item** from the row operation on the dictionary list. Dictionaries export; items import and export, which makes moving them between environments easy.
 
 ## As Dropdown Options

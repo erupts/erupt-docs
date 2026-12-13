@@ -129,7 +129,8 @@ The erupt-annotation interfaces named in the annotations work as in a Spring app
 |-----------|-------------|-------|
 | `DataProxy<T>` | `@Erupt(dataProxy)` | `validate`, `before/afterAdd`, `before/afterUpdate`, `before/afterDelete`, `beforeFetch`, `afterFetch`, `addBehavior`, `editBehavior`, `searchCondition` |
 | `OperationHandler<T, Form>` | `@RowOperation(operationHandler)` | `exec(rows, form, params)`; a returned string runs as JavaScript in the browser, so return only code you wrote. `eruptFormValue` fills the form |
-| `ChoiceFetchHandler` | `@ChoiceType(fetchHandler)` | dynamic CHOICE / MULTI_CHOICE options, resolved into `componentValue` at build time |
+| `ChoiceFetchHandler` | `@ChoiceType(fetchHandler)` | dynamic CHOICE / MULTI_CHOICE options, asked for through `invoke` each time the form opens (before 2.5.0 resolved into `componentValue` at build time) |
+| `EruptButtonHandler<T>` | `@ButtonType(handler)` of a `BUTTON` field | `click` (JavaScript for the browser), `populateForm`, `buildEditExpr`, 2.5.0+ |
 | `PowerHandler` | `@Power(powerHandler)` | narrows the declared power |
 | `ExprBool.ExprHandler` | `show` / `ifRender` | per-user visibility of operations, views, edits |
 | `Readonly.ReadonlyHandler` | `@Readonly(exprHandler)` | per-user read-only |
@@ -307,15 +308,21 @@ resp.setStatus(r.status()); resp.setContentType(r.contentType()); resp.getOutput
 | `address()` | The registered address; `null` before it is set or connected |
 | `heartbeat(Duration)` | Heartbeat interval, 15 seconds by default |
 
-## Signature Verification
+## Protocol v2 and Signatures <Badge type="tip" text="v2.5.0+" /> {#protocol-v2}
 
-Every server call carries `Erupt-Signature`, an HMAC-SHA256 keyed by the access token over the method, path, timestamp, `Erupt-Enforced`, user and body, and the node verifies each one:
+Since 2.5.0 the lite node registers as a **node protocol v2 (thin) node** ([PROTOCOL.md](https://github.com/erupts/erupt/blob/develop/erupt-cloud/PROTOCOL.md) §12): the server checks rights, queries and records and normalizes every value; the node stores rows and runs your handlers.
 
-- After `requireSignature(true)`, a call carrying only the plain `Access-Token` is refused; on the server, switch `erupt.cloud-server.plain-access-token` off to match
-- `Erupt-Enforced` is trusted only under a valid signature; a request with an `Origin` header (a browser calling directly) gets 403
-- Without `Erupt-Enforced: power` the node asks the server for the user's rights (`erupt-power`, cached 5 s) and fails closed when the server cannot be reached
-- Condition keys and sort fields are whitelisted against the model and never reach SQL unchecked
+:::warning Needs Cloud Server 2.5.0 or later
+A v2 node only talks to a server that speaks v2 (2.5.0 or later) and never falls back to v1: against an older server it logs that the server needs an upgrade and stops registering. Upgrade the server first, then the node.
+:::
+
+- Every server call must carry a valid `Erupt-Signature` (an HMAC-SHA256 keyed by the access token over the method, path, timestamp, `Erupt-Enforced`, user and body) and the `Erupt-Enforced` its endpoint relies on (`power`; plus `query` for a table, `record` for an add or update); anything else gets 403, as does a request with an `Origin` header (a browser calling directly)
+- The node no longer accepts the plain `Access-Token` and no longer calls `erupt-power` back for rights: the server enforces the user's rights and the declared `@Power`; a `PowerHandler` that narrows power per user is applied again on the node
+- Condition keys and sort fields reach SQL only as the model's columns, and every value is bound
+- Row operations, fetched options (`fetchHandler` of CHOICE / MULTI_CHOICE / TAGS, computed on the form being filled), onchange, auto-complete and buttons all go through `invoke`; drills arrive as a condition plus the drill named in the body, link trees as conditions, and reference pickers and field sub-models are served by the server
+- The column statistics endpoint (`data/aggregate`) and the batch read by primary key (`batch` capability) are served; `Node.userInfo()` and `Node.config()` call the server back for the current user and configuration
+- Every instance of a node speaks the same version: upgrade by stopping the old instances and then starting the new ones, never by mixing them
 
 :::warning Not yet
-Sub-tables (TAB_*), TPL operations, `@Erupt(filter)`, depend fields of references, i18n of messages. A node answers 404 for what it does not implement; the server fills in or hides the feature.
+Sub-tables (TAB_*), TPL operations, `@Erupt(filter)`, i18n of messages. A node answers 404 for what it does not implement; the server fills in or hides the feature.
 :::

@@ -24,6 +24,104 @@ outline: deep
 
 <div class="topic-list">
 
+<a class="topic-card" href="/topics/saved-view-layout">
+  <div class="topic-card__index">#34</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">Views</div>
+    <h3 class="topic-card__title">A View a User Draws Has No Write Permission of Its Own</h3>
+    <p class="topic-card__desc">Letting business users build their own boards usually means giving views permissions of their own. Erupt's saved views go the other way: a user layout is the JSON of a @Vis, and VisLayout lets it name only fields with a column or search entry in the table and write back only fields the edit form lets the user change and no @EruptScope owns, checked when saved and again on every write; a drag finds the view.&lt;id&gt; layout through EruptVisService and goes through the same three board / calendar / gantt endpoints, which now also call verifyIdPermissions. 8 layout types are offered, CUBE and TPL are not, and no new permission concept is added. The costs are stated plainly: not released yet, only one of Issue 17's four debts (row permission) is paid, board and calendar drags still skip whole-row validation and events, and models of erupt-cloud nodes cannot carry layouts.</p>
+    <div class="topic-card__meta">
+      <span>2026-12-05</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/sheet-view-no-new-write">
+  <div class="topic-card__index">#33</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">Views</div>
+    <h3 class="topic-card__title">A Table You Can Fill In Added One Read Endpoint</h3>
+    <p class="topic-card__desc">Turning a list into a table you type into usually means a batch save endpoint for the grid. Erupt's Vis.Type.SHEET goes the other way: every row is an edit form saved through the route the edit dialog already uses, EruptModifyController has 6 write routes before and after, and the approval gate and read-only mode apply unchanged; the Java changed for it in the main repository is 15 lines. The only addition is a read, POST /data/batch/{erupt} with IEruptDataService.findDataByIds, because a cell's initial value must not come from a list afterFetch has rewritten; 4 of the 6 data implementations override it with a single IN query, and an erupt-cloud node declares NodeCapability.BATCH or is read row by row. The costs are stated plainly: not released yet, saving several rows is not one transaction, a sheet does not read cellEdit, and the batch read ran on H2 only.</p>
+    <div class="topic-card__meta">
+      <span>2026-12-03</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/ai-tool-borrowed-permission">
+  <div class="topic-card__index">#32</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">AI</div>
+    <h3 class="topic-card__title">A Tool Has No Permission of Its Own</h3>
+    <p class="topic-card__desc">The cheapest way to give an AI a tool is to call the service layer directly, which checks nothing because the interceptor in front of it does. This week Erupt added 15 tools to 7 modules and 0 new permission items: requireMenu and requireAiModel on EruptUserService make each tool ask its caller for what the page's route already asks for, and sending a notice equals clicking Add in the notice log; @AiToolbox(platform = true) keeps 21 tools in 7 classes for the platform, and a tenant's administrator is back within the menus of its package. The costs are stated plainly: not released yet, what the page does not check the tool does not check, the confirmation dialog is left to the model, and platform is per class.</p>
+    <div class="topic-card__meta">
+      <span>2026-12-02</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/site-settings-overlay">
+  <div class="topic-card__index">#31</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">UPMS</div>
+    <h3 class="topic-card__title">Blank Is a Value Too</h3>
+    <p class="topic-card__desc">An admin's site settings page is usually a table: what it stores is what the site is. Erupt does the opposite and treats site settings as a patch: the 42 settings of EruptSiteSetting are stored as one JSON document in EruptSiteSettingStore, only the filled keys are delivered, and they are laid over app.js; a tenant's settings are then laid over the platform's field by field, with 3 platform-only fields whose rendering, storage and override all follow from one PlatformOnly declaration. The form has no boolean: a switch is on, off or blank. Read-only mode is the second implementation of EruptModifyGate, and maintenance mode hangs on LoginPolicy. The costs are stated plainly: not released yet, a patch cannot empty a value, other nodes lag by 30 seconds, and read-only mode guards three entry points.</p>
+    <div class="topic-card__meta">
+      <span>2026-11-25</span>
+      <span>·</span>
+      <span>9 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/ai-tool-request-context">
+  <div class="topic-card__index">#30</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">AI</div>
+    <h3 class="topic-card__title">The Scope Is Not a Tool Parameter</h3>
+    <p class="topic-card__desc">When an AI chat queries business data, "which project" usually becomes a tool parameter for the model to fill in. Erupt does the opposite: none of the 8 model tools in erupt-ai-claw takes a scope, the pick made in the page header enters MetaContext with the request, LlmCore restores the chat's context before every tool runs, and EruptScopeService re-checks it as it does for a page request; KbScope in erupt-ai-rag is the first module to benefit. Before the fix the symptom was a refusal, not a leak. The costs are stated plainly: not released yet, the model cannot switch scope, the delete tool skips the row-level check, and external MCP tools do not get the scope.</p>
+    <div class="topic-card__meta">
+      <span>2026-11-17</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/modify-gate-approval">
+  <div class="topic-card__index">#29</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">Flow</div>
+    <h3 class="topic-card__title">Approval Is Not a Status Column</h3>
+    <p class="topic-card__desc">The usual way to put approval on a table is to write the row first and add a status column. Erupt does the opposite: EruptModifyGate, 3 default methods in erupt-core, takes the change over after the power check and before the write, and the response is INFO rather than SUCCESS. FlowModifyGate in erupt-flow stores it in a flow instance; edits and deletes reach the table only once approved, and the row is frozen meanwhile. Writes that skip the gate, such as import and cell edit, are refused in the pipeline by FlowPostDataProxy, while the flow's own commit passes through FlowCommit; the approved change is written as the initiator in a transaction of its own. The cost is stated: not released yet, the gate covers three HTTP entry points only, and remote models are excluded.</p>
+    <div class="topic-card__meta">
+      <span>2026-11-15</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/thin-node-protocol-v2">
+  <div class="topic-card__index">#28</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">Cloud</div>
+    <h3 class="topic-card__title">Don't Write Validation Eight Times</h3>
+    <p class="topic-card__desc">A protocol upgrade usually gives the client more to do; node protocol v2 in erupt-cloud does the opposite. A node declares only the attributes it sets and receives only signed, checked and normalized calls. NodeBuilds completes a build and reads it back strictly with the annotation types, NodeRequestNormalizer turns every value into the type its field stores and refuses an object where a scalar goes, NodeDrillService turns drills into plain conditions; the eight languages of erupt-sdk shrank by a net 26,562 lines. A v2 node that meets an older server stops registering instead of falling back. The cost is stated: not released yet, the Java node is still v1, and the server becomes a single point.</p>
+    <div class="topic-card__meta">
+      <span>2026-11-11</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
 <a class="topic-card" href="/topics/module-center-menu-reconcile">
   <div class="topic-card__index">#27</div>
   <div class="topic-card__body">

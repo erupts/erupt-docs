@@ -43,3 +43,18 @@ The chat is not confined to the AI Chat page: the panel opens on the right of an
 
 <img src="/ai/chat-panel.png" width="1770">
 
+
+## Automatic Chat Titles <Badge type="tip" text="v2.5.0+" /> {#auto-title}
+
+A new chat used to be titled with its first message verbatim, which reads as a sentence (or a whole paragraph) in the conversation list. Since 2.5.0 the first turn of a chat starts a short extra call to **the same model** (the system prompt plus that message, without history, expert prompt or tools) that names the chat:
+
+- The reply never waits for it; the title reaches the client as a `TITLE` event on the same SSE stream, which a finished reply keeps open for at most 20 seconds
+- The chat is renamed only while it still carries the title it was created with, so a name the user typed meanwhile wins; a failed call or an empty answer keeps the title as it is
+
+Switch it off when the extra call is unwanted (a model billed per call, for instance):
+
+```yaml
+erupt:
+  ai:
+    auto-title: false
+```

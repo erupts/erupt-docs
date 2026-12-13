@@ -76,6 +76,8 @@ Go to **AI Decision → Decision Model** and create a model connection. Picking 
 | **Default Decision Model** | Read-only column; switched via the "Default Decision Model" row operation |
 | **Sort** | Drag to reorder |
 
+![New decision model](/ai/decision-model-edit.png)
+
 **Default-model rules:**
 
 - The first model created becomes the default automatically; afterwards switch it with the **Default Decision Model** row operation — exactly one model is default at a time.
@@ -175,6 +177,8 @@ Go to **AI Decision → Decision** to save a set of questions as one decision. B
 | **Status** | Active / Locked; a locked decision cannot be called |
 | **Remark** | Notes |
 | **Questions** | All questions of the decision, asked together in one call |
+
+![New decision](/ai/decision-edit.png)
 
 Fields of each question in **Questions**:
 

@@ -114,17 +114,36 @@ erupt:
 
 ### 节点能力与 invoke 接口
 
-节点注册时可声明 `capabilities`，目前只有 `invoke`。声明了 `invoke` 的节点（如各语言 SDK）只需提供一个接口承载字段自己的代码：
+节点注册时可声明 `capabilities`：`invoke`，以及 2.5.0 起的 `batch`（见下文 [批量读取](#batch-read)）。声明了 `invoke` 的节点（如各语言 SDK）只需提供一个接口承载字段自己的代码：
 
 ```
 POST /erupt-api/invoke/{erupt}/{kind}/{name}
 ```
 
-`kind` 为 `options`（fetchHandler 取选项）、`onchange`、`autocomplete`、`button`、`operation`（行操作按钮）、`operation-form`（操作表单初值），Server 把浏览器的对应请求转换为这一个调用；引用选择器则交由 Server 读取。未声明 `invoke` 的节点（Java 节点）仍收到原有的 `comp/choice-item`、`data/onchange`、`comp/button`、`data/{erupt}/operator/{code}` 等接口。
+`kind` 为 `options`（fetchHandler 取选项）、`onchange`、`autocomplete`、`button`、`operation`（行操作按钮）、`operation-form`（操作表单初值），Server 把浏览器的对应请求转换为这一个调用；引用选择器则交由 Server 读取。未声明 `invoke` 的节点（Spring 版 Java 节点）仍收到原有的 `comp/choice-item`、`data/onchange`、`comp/button`、`data/{erupt}/operator/{code}` 等接口。
+
+### 批量读取 <Badge type="tip" text="v2.5.0+" /> {#batch-read}
+
+`POST /erupt-api/data/batch/{erupt}`（[按主键批量读取](/zh/advanced/rest-api#batch-read)）对节点模型同样可用：声明了 `batch` 能力的节点（Spring 节点与轻量节点 Node Lite 均已声明）直接收到这次调用，一次返回全部记录；其他节点，或节点返回 404 / 405 时，Server 通过节点的 get 接口逐行读取。因此各语言 SDK 节点无需任何改动。
 
 :::info 协议规范与多语言 SDK
 完整的线上协议见 [erupt-cloud/PROTOCOL.md](https://github.com/erupts/erupt/blob/develop/erupt-cloud/PROTOCOL.md)，随 erupt 生成的 JSON Schema 在 `schema/erupt-annotations.schema.json` 与 `schema/erupt-node-defaults.json`。基于它们实现的 Python、Go、TypeScript、PHP、.NET 节点 SDK 见 [erupt-sdk](https://github.com/erupt-io/erupt-sdk)；JVM 上的非 Spring 节点见 [轻量节点 Node Lite](/zh/modules/cloud-node-lite)。
 :::
+
+## 协议 v2：瘦节点 <Badge type="tip" text="v2.5.0+" /> {#protocol-v2}
+
+2.5.0 的 Server 支持节点协议 v2（[PROTOCOL.md](https://github.com/erupts/erupt/blob/develop/erupt-cloud/PROTOCOL.md) §12）。以 `protocolVersion: 2` 注册的节点只需声明**它自己设置的那部分**，收到的每次调用都已签名、已校验、已规整，过去每个 SDK 都要重复实现的工作统一由 Server 完成：
+
+| 环节 | Server 的工作 |
+| --- | --- |
+| 协商 | 注册时应答自己支持的最新版本；拒绝未知版本，也拒绝与该节点在线实例版本不同的新实例 |
+| 构建 | 用注解默认值补全节点的稀疏 build（含字段、`TAB_TREE` 的 tabErupts），读不回注解的 build 直接报错；按本地 erupt 的规则解析 AUTO 视图类型、搜索运算符与布尔类型；仅服务端使用的属性不下发给浏览器 |
+| 请求 | 每个查询条件与记录值按字段类型规整，单值位置出现对象或数组即拒绝；修正各运算符的值形态；树联动转为 `IN` 条件；钻取转为关联列上的条件，并丢弃浏览器写进请求体的钻取 |
+| 权限 | 用户权限之外，节点在 build 中声明关闭的权限同样强制执行，进程内调用方（AI 工具、工作流）也不例外 |
+| 记录 | 表单视图的保存、子表行与普通新增 / 修改一样先校验、规整 |
+| 引用标签 | 以 `power,query` 签名读取节点的表格数据 |
+
+调用 v2 节点时 Server 不再发送明文 `Access-Token`，只发送签名。**未携带 `protocolVersion` 的节点（如 Spring 版 [erupt-cloud-node](/zh/modules/cloud-node)）按 v1 处理，行为与以前完全相同**。[轻量节点 Node Lite](/zh/modules/cloud-node-lite#protocol-v2) 自 2.5.0 起以 v2 注册，因此需要 2.5.0 及以上的 Server。
 
 ## Docker 部署
 

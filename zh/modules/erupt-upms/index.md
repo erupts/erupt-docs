@@ -44,7 +44,7 @@ flowchart LR
 
 ## 功能导航
 
-初始化后「系统管理」目录下的菜单，与本模块各页面一一对应：
+初始化后的菜单与本模块各页面一一对应。2.5.0 起它们分属三个根菜单：**系统管理**（人员、权限与平台设置）、**集成与开放**（Open API 等对外连接）、**审计与日志**（在线用户与各类日志），见[菜单管理](/zh/modules/erupt-upms/menu#系统管理、集成与开放、审计与日志)：
 
 | 页面 | 解决的问题 |
 |---|---|
@@ -52,6 +52,7 @@ flowchart LR
 | [角色管理](/zh/modules/erupt-upms/role) | 把菜单打包成岗位职责，并防止操作者越权分配 |
 | [组织与岗位](/zh/modules/erupt-upms/org-post) | 组织树与岗位层级，以及基于它们的数据可见范围 |
 | [用户管理](/zh/modules/erupt-upms/user) | 账号生命周期：密码策略、锁定、有效期、IP 白名单、重置密码 |
+| [站点设置](/zh/modules/erupt-upms/site-setting) | 不改 app.js、不重启，在线调整品牌、登录页、外观默认值、语言、导航链接、只读 / 维护模式与水印，支持按租户覆盖（2.5.0+） |
 | [字典管理](/zh/modules/erupt-upms/dict) | 把散落在代码里的枚举变成可在线维护的 key-value |
 | [Open API](/zh/modules/erupt-upms/open-api) | 给外部系统发放 APPID + Secret，以某个用户的权限调用接口 |
 | [在线用户](/zh/modules/erupt-upms/online) | 谁正在线、从哪登录，一键强制下线 |
@@ -108,9 +109,11 @@ erupt:
 |---|---|
 | 单点登录、自定义登录逻辑（LDAP / 短信验证码）、自行签发 Token | [登录与认证](/zh/advanced/auth) |
 | 替换登录页 | [登录与认证 → 自定义登录页](/zh/advanced/auth#自定义登录页) |
+| 登录前后加一道策略：密码规则、登录时段、强制 MFA 等 | [用户管理 → 登录策略 LoginPolicy](/zh/modules/erupt-upms/user#登录策略-loginpolicy) |
+| 分级管理员：只管理部分组织的用户、只能分配部分角色 | [用户管理 → 分级管理员 UpmsAdminScope](/zh/modules/erupt-upms/user#分级管理员-upmsadminscope) |
 | 自己写的接口要求登录或菜单权限 | [REST API 接口权限](/zh/advanced/rest-api) |
 | 按组织 / 岗位 / 创建人过滤数据 | [PreDataProxy 与 Looker](/zh/advanced/pre-data-proxy) |
 | 字典作为下拉选项 | [单选 CHOICE → 字典选项](/zh/field-types/choice#字典选项) |
 | 在代码里声明模块菜单、分组与文档链接 | [插件开发](/zh/advanced/plugin) |
 | 多租户 SaaS：租户隔离、租户登录页 | [erupt-tenant](/zh/modules/pro/erupt-tenant/) |
-| 水印、验证码次数、Session 时长等 | [参数配置](/zh/guide/configuration) |
+| 水印、验证码次数、Session 时长等 | [参数配置](/zh/guide/configuration)；水印也可在[站点设置](/zh/modules/erupt-upms/site-setting#水印)中在线修改 |

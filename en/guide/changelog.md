@@ -1,9 +1,115 @@
 # Changelog
 
+## 2.5.0 (2026-12-14) <Badge type="tip" text="Spring Boot 3.5.16" />
+
+:::warning Before you upgrade
+Read the [V 2.5.0 Upgrade Guide](/en/guide/upgrade#v-2-5-0-upgrade-guide): tables query automatically by default, resetting a password / MFA is now a button permission of its own that roles must be granted, row-level data permissions are checked on write too, the Material skin is gone, integration and log menus move out of System Management, erupt-cloud-node-lite speaks protocol v2 and needs a matching server, and there are [database changes](#database-changes).
+:::
+
+🦞 Open-sourced [erupt-feedback](/en/modules/erupt-feedback): users click the button, column, field or form cell that is wrong on any admin page and say what is wrong; each piece of feedback carries its model, field, view and record, and a handler can assign it, track its status and reply. Included in `erupt-spring-boot-starter-all`
+
+🦞 New commercial module [erupt-iam](/en/modules/pro/erupt-iam/) for identity and access: password policy, login risk control, session ceilings and mandatory MFA, [passkey](/en/modules/pro/erupt-iam/#passkeys) sign-in, [directory sync](/en/modules/pro/erupt-iam/#directory-sync) from LDAP / AD / DingTalk / WeCom / Feishu and SCIM 2.0, per-role [field and data permissions](/en/modules/pro/erupt-iam/#model-config) (data permissions narrowed further by [field conditions and a condition expression](/en/modules/pro/erupt-iam/#field-conditions)), [model config](/en/modules/pro/erupt-iam/#added-fields) that adds fields at runtime to built-in models such as users, orgs and roles and to business models marked `@EruptExtensible`, plus an [access inspector](/en/modules/pro/erupt-iam/#access-inspector) and [delegated admins](/en/modules/pro/erupt-iam/#delegated-admin)
+
+🌟 [SHEET view](/en/annotation/vis-sheet): edit a model's records as a spreadsheet, with range selection and fill, a sticky header, drag sorting and batch set; visible rows load in one call through [`POST /data/batch/{erupt}`](/en/advanced/rest-api#batch-read). A new SHEET menu type, and data dictionaries open as sheets
+
+🌟 [MATRIX view](/en/annotation/vis-matrix): `@MatrixView(rowField, columnField, valueField)` pivots records into a grid by two fields, and the cell where a row and a column cross is edited in place
+
+🌟 [Saved views](/en/annotation/vis#saved-views): a table's sort, search and columns are saved as a private or shared view, and a view may carry [a layout of its own](/en/annotation/vis#a-layout-of-the-view-s-own) (grouped table / card / board / calendar / gantt / timeline / map / sheet), so a model with no `@Vis` can still drag a board or reschedule a calendar
+
+🌟 [Field-level and row-level permission extension points](/en/advanced/auth#field-row-power): `FieldPowerHandler` hides, masks, locks or requires a field scene by scene (list / detail / export / add / edit), and `RowPowerHandler` adds a condition to lists, statistics and by-id checks; a `RolePower.Row` can carry a `where` condition that narrows its scope by the model's fields. A role's data scope gains [the user and their subordinates, managed organizations and chosen organizations](/en/modules/erupt-upms/org-post#data-scope-by-role), and it is [checked on write too](/en/modules/erupt-upms/org-post#checked-on-write-too)
+
+🌟 [Site settings](/en/modules/erupt-upms/site-setting): title, logos, primary color, login layout and notice, footer, watermark, languages, default home, header links and default skin are set in the admin UI and override the matching `app.js` keys on save; [maintenance mode](/en/modules/erupt-upms/site-setting#maintenance-mode), [read-only mode](/en/modules/erupt-upms/site-setting#read-only-mode) and grayscale / high-contrast filters; tenants [override the platform's settings field by field](/en/modules/erupt-upms/site-setting#multi-tenancy)
+
+🌟 [`EruptModifyGate`](/en/advanced/data-proxy-crud#modify-gate) SPI: the first bean that answers takes over an add, edit or delete before it reaches the table. erupt-flow uses it to [send table add / edit / delete through approval](/en/modules/pro/erupt-flow/development#table-add-edit-delete-through-approval), and a new record can be stored at launch or only once approved
+
+🌟 erupt-flow: [dry-run simulation](/en/modules/pro/erupt-flow/development#flow-simulation) of a rule in the designer; a redrawn [approval center](/en/modules/pro/erupt-flow/development#approval-center) with keyword search, batch decisions, waiting time and shortcuts; [approval timeouts](/en/modules/pro/erupt-flow/development#approval-timeout) count from a node's arrival; [efficiency metrics](/en/modules/pro/erupt-flow/development#efficiency-metrics) in the flow cubes and `FlowProxy` callbacks `onFinish` / `onWithdraw` / `onTerminate`; the to-do list, instances and decisions as [AI tools](/en/modules/pro/erupt-flow/development#ai-tools)
+
+🌟 erupt-cube [data screens](/en/modules/pro/erupt-cube/visual-analysis#data-screen): a dashboard type with free layout, layers and widgets, accent color, palettes and title bar styles; new [chart types](/en/modules/pro/erupt-cube/visual-analysis#chart-types): ranking, flip counter, KPI group and liquid fill
+
+🌟 [erupt-cloud protocol v2](/en/modules/cloud-server#protocol-v2): a node declares only what it sets, and the server completes its builds, normalizes and checks every request and enforces the node's declared rights; [erupt-cloud-node-lite](/en/modules/cloud-node-lite#protocol-v2) speaks v2 with every call signed; an optional [`batch` capability](/en/modules/cloud-server#batch-read)
+
+🌟 [Every refused field reported at once](/en/advanced/data-proxy-validate#field-errors): a refused save lists `{field, message}` per field in form order as `R.errors`, and the form marks each of them; `DataProxy#validate` names its field with `EruptFieldException.of(Product::getPrice, "...")`
+
+🌟 [TABS menus](/en/modules/erupt-upms/menu#tab-page-menus-tabs): a page whose child menus are its tabs; menu values take [parameters](/en/modules/erupt-upms/menu#menu-value-parameters) such as `Model?vis=board`
+
+🌟 [Delegated admins](/en/modules/erupt-upms/user#delegated-admins-upmsadminscope): `UpmsAdminScope` narrows the users and roles an administrator manages; the [`LoginPolicy`](/en/modules/erupt-upms/user#login-policy-loginpolicy) SPI rules on sign-in, session issue and password changes, and its refusals never feed the login lock
+
+🧩 Skins: [Polaris and Neon](/en/guide/ui#skins-added-and-removed) are new, Neon and Terminal are dark-only, and the Material skin is removed
+
+🧩 The header search becomes a [command palette](/en/guide/ui#command-palette); an expired session [signs back in over the page](/en/guide/ui#sign-back-in-when-the-session-expires) without losing it; tables offer [three row densities](/en/guide/ui#row-height-and-density), remembered per model; a form step's description sits behind a question mark; a model page keeps its view, search, tree node and scope [in the URL](/en/guide/ui#page-state-in-the-url)
+
+🧩 [`Edit.colSpan`](/en/annotation/edit#colspan-column-span) spans a field over 1 to 3 form columns, resizable by drag in the designer; [`@Search(fillAdd)`](/en/annotation/search#filladd-filling-new-records-from-the-search) fills a new record from the search bar; an "is null / is not null" test fills a [`@Search(notNull)`](/en/annotation/search#notnull-required-search-conditions) condition; [`@Layout(autoQuery)`](/en/annotation/layout#autoquery-auto-query) queries as soon as a pick-type condition changes
+
+🧩 [`EditExpr`](/en/annotation/on-change#edit-expr) lets OnChange swap a field into another control, and an [Erupt Config](/en/modules/erupt-config#items) value now follows its type as a number box, switch, date, color picker, tags and so on; the options of a sub-table row can follow a field of the form through [`ChoiceType.PARENT`](/en/field-types/choice#parent-depend)
+
+🧩 [TAGS binds `String[]` / `List<String>`](/en/field-types/tags#binding-an-array-or-list); [COLOR fields are searchable](/en/annotation/search#searching-color-fields); custom data sources may override [`findDataByIds`](/en/advanced/custom-datasource#find-data-by-ids) for batch reads
+
+🧩 AI: new chats are [named automatically](/en/modules/erupt-ai/chat#auto-title) (`erupt.ai.auto-title` turns it off); the decision, notice, Atlas, comment and revision modules expose [AI tools](/en/modules/erupt-ai/tools#module-tools) and Claw runs row operations; tenant users no longer get [platform toolboxes](/en/modules/erupt-ai/tools#platform-toolbox); header scope picks and the language [reach tool execution](/en/modules/erupt-ai/tools#tool-context); a chat turn ending in an LLM error is saved; Moonshot defaults to kimi-k3; RAG knowledge documents follow the knowledge base picked in the header
+
+🧩 [Atlas](/en/modules/erupt-atlas#open-page-access) opens a model's page and shows which roles reach it; the form view flags unsaved changes and empty required fields; sub rows open in columns beside the form; colored choices show as tinted tags; week pickers use ISO weeks
+
+🧩 A slimmer frontend: moment, lodash, print-js and other dependencies are gone and the first load drops from 3.81 MB to 3.26 MB; an upload over Spring's multipart limit [names the limit](/en/advanced/upload#multipart-limit); [identifiers are quoted on H2](/en/guide/database#h2) so the reserved word `value` no longer stops startup; function permission button names are translated
+
+🐞 Fixed sub-table rows submitted with an edit failing with `detached entity passed to persist`, one-to-many rows changing order between opens, and duplicating a row
+
+🐞 Fixed saving a TIME field (`LocalTime` serialization), a token whose user no longer exists answering 500 instead of 401 and leaving the page stuck, a PASSWORD view masking the other columns of a reference, a SINGLE / MULTI row operation reporting success with no rows selected, and `PagingType.NONE` reading too few rows
+
+🐞 Fixed modules and models counted again after a context restart (devtools), seed data skipped on a new database beside old marker files, the AI chat cube failing on PostgreSQL / H2 over a `user` alias, and translations picked at random when two modules defined the same i18n key
+
+🐞 Fixed lists failing with `is not joinable` when a model has a collection stored in a JSON column (such as a `Set<String>` multi-choice), the AI losing every field it sent when adding or updating a record or running a row operation, tenant CSS / JS longer than 255 characters failing to save, and the gantt toolbar and timeline staying in Chinese while AMap ignored the UI language
+
+### Database Changes
+
+::: details Show the schema changes and SQL (MySQL syntax; convert for other databases)
+> Hibernate applies schema changes at startup; run these by hand only when automatic DDL is off (`spring.jpa.hibernate.ddl-auto=none` or `validate`).
+
+This release touches:
+
+- `e_flow` gains `actions` and `persist`, `e_flow_instance` gains `action`, `commit_error` and `duration_seconds`, and `e_flow_instance_approval_task` gains `handle_seconds` (with erupt-flow)
+- `e_cube_dashboard` gains `type` (with erupt-cube)
+- `e_tenant_config` columns `css` and `js` change from `VARCHAR(255)` to `LONGTEXT` (with erupt-tenant). Hibernate does not change the type of an existing column, so run this one by hand
+
+New tables are created by Hibernate, nothing to run:
+
+- erupt-upms: `e_upms_site_setting` (site settings), `e_upms_table_view` (saved views)
+- erupt-feedback: `e_feedback`, `e_feedback_target`
+
+[Fields added at runtime](/en/modules/erupt-designer#extend-mode) are published by erupt itself running `ALTER TABLE … ADD` on the model's table, whatever `ddl-auto` says, so the database account needs the `ALTER` privilege when the feature is used.
+
+**New columns in `e_flow` / `e_flow_instance` / `e_flow_instance_approval_task` (erupt-flow)**
+
+```sql
+ALTER TABLE e_flow                        ADD COLUMN actions          VARCHAR(2000) COMMENT 'table operations approved through this flow';
+ALTER TABLE e_flow                        ADD COLUMN persist          VARCHAR(255)  COMMENT 'when a new record is stored: BEFORE / AFTER_APPROVAL';
+ALTER TABLE e_flow_instance               ADD COLUMN action           VARCHAR(255)  COMMENT 'table operation that launched it: ADD / EDIT / DELETE';
+ALTER TABLE e_flow_instance               ADD COLUMN commit_error     VARCHAR(2000) COMMENT 'why the approved change failed to apply';
+ALTER TABLE e_flow_instance               ADD COLUMN duration_seconds BIGINT        COMMENT 'seconds from launch to end';
+ALTER TABLE e_flow_instance_approval_task ADD COLUMN handle_seconds   BIGINT        COMMENT 'seconds the task waited';
+
+UPDATE e_flow SET persist = 'BEFORE' WHERE persist IS NULL;
+```
+
+**New column in `e_cube_dashboard` (erupt-cube)**
+
+```sql
+ALTER TABLE e_cube_dashboard ADD COLUMN type VARCHAR(255) COMMENT 'dashboard type: DASHBOARD / SCREEN';
+
+UPDATE e_cube_dashboard SET type = 'DASHBOARD' WHERE type IS NULL;
+```
+
+**Column type change in `e_tenant_config` (erupt-tenant, run by hand)**
+
+```sql
+ALTER TABLE e_tenant_config MODIFY COLUMN css LONGTEXT COMMENT 'tenant CSS';
+ALTER TABLE e_tenant_config MODIFY COLUMN js  LONGTEXT COMMENT 'tenant JS';
+```
+
+:::
+
 ## 2.4.0 (2026-11-01) <Badge type="tip" text="Spring Boot 3.5.16" />
 
 :::warning Before you upgrade
-Read the [V 2.4.0 Upgrade Guide](/en/guide/upgrade#v-2-4-0-upgrade-guide): export is on by default, choice values and declared form limits are now enforced on the server, `erupt.init-method-enum` is replaced by `erupt.init-modules-menu`, deployments behind a reverse proxy need `erupt.upms.trusted-proxies`, the user / role / org / post tables gain a `tenant_id` column, erupt-cloud nodes must be upgraded together, and there are [database changes](#database-changes).
+Read the [V 2.4.0 Upgrade Guide](/en/guide/upgrade#v-2-4-0-upgrade-guide): export is on by default, choice values and declared form limits are now enforced on the server, `erupt.init-method-enum` is replaced by `erupt.init-modules-menu`, deployments behind a reverse proxy need `erupt.upms.trusted-proxies`, the user / role / org / post tables gain a `tenant_id` column, erupt-cloud nodes must be upgraded together, and there are [database changes](#database-changes-1).
 :::
 
 🦞 Open-sourced [erupt-share](/en/modules/erupt-share): a signed-in user issues a link to a form or to any menu page they hold, so visitors without an account can fill the form or read a report / dashboard / canvas; links expire, cap visits, may ask a password and can be switched off; the visitor's session holds only what the target needs and every other endpoint answers 403
@@ -168,7 +274,7 @@ ALTER TABLE e_tenant_package ADD COLUMN trial_days INT COMMENT 'Trial days';
 ## 2.3.0 (2026-09-24) <Badge type="tip" text="Spring Boot 3.5.16" />
 
 :::warning Before you upgrade
-Read the [V 2.3.0 Upgrade Guide](/en/guide/upgrade#v-2-3-0-upgrade-guide): the login lock is on by default, a password change signs out other sessions, `logoPath: null` in `app.js` now means "no logo", and there are [database changes](#database-changes-1).
+Read the [V 2.3.0 Upgrade Guide](/en/guide/upgrade#v-2-3-0-upgrade-guide): the login lock is on by default, a password change signs out other sessions, `logoPath: null` in `app.js` now means "no logo", and there are [database changes](#database-changes-2).
 :::
 
 🦞 Open-sourced [erupt-sso](/en/modules/erupt-sso): OAuth2 authorization code + PKCE with 17 [provider presets](/en/modules/erupt-sso#provider-presets) (Keycloak, Okta, Auth0, Entra ID, GitHub, Feishu, DingTalk, WeCom, WeChat and more): pick the type, paste the credentials, done. Providers are rows configured in the admin, no restart; the code is exchanged server side and the token never travels in a URL
@@ -298,7 +404,7 @@ Read the [V 2.2.0 Upgrade Guide](/en/guide/upgrade#v-2-2-0-upgrade-guide) before
 
 **erupt-designer data moves to an embedded SQLite file**: business data no longer lives in the main database's `e_designer_data` table and is **not migrated automatically**; the file needs its own backup and a persistent volume.
 
-Table structures change too — see [Database Changes](#database-changes-2) at the end of this release.
+Table structures change too — see [Database Changes](#database-changes-3) at the end of this release.
 :::
 
 🦞 Open-sourced [erupt-atlas](/en/modules/erupt-atlas): the relations already implied by your annotations, drawn as a graph — lineage tracing, dependency layers, a module coupling matrix, impact analysis, and a structural audit for cycles, shared tables and orphan models.

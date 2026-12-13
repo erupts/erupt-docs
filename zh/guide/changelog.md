@@ -1,9 +1,115 @@
 # 更新日志
 
+## 2.5.0（2026-12-14） <Badge type="tip" text="Spring Boot 3.5.16" />
+
+:::warning 升级须知
+升级前请阅读 [V 2.5.0 升级指南](/zh/guide/upgrade#v-2-5-0-升级指南)：列表默认自动查询、重置密码 / 重置 MFA 改为独立的按钮权限需重新授权、行级数据权限在写入时同样校验、移除 Material 皮肤、集成与日志类菜单移出「系统管理」、erupt-cloud-node-lite 改用协议 v2 需同步升级 Server，并有[数据库变更](#数据库变更)。
+:::
+
+🦞 开源 [erupt-feedback](/zh/modules/erupt-feedback) 页面反馈模块：用户在后台任意页面点选有问题的按钮、列、字段或表单栏位并写下意见，反馈自动带上所属模型、字段、视图与记录，处理人可指派、跟进状态并回复；`erupt-spring-boot-starter-all` 已包含
+
+🦞 新增商业模块 [erupt-iam](/zh/modules/pro/erupt-iam/) 身份与访问：密码策略、登录风控、会话上限与强制 MFA，[通行密钥 Passkeys](/zh/modules/pro/erupt-iam/#通行密钥-passkeys) 登录，LDAP / AD / 钉钉 / 企业微信 / 飞书[目录同步](/zh/modules/pro/erupt-iam/#目录同步-directory-sync)与 SCIM 2.0，按角色配置的[字段权限与数据权限](/zh/modules/pro/erupt-iam/#模型配置-model-config)（数据权限可再用[字段条件与条件表达式](/zh/modules/pro/erupt-iam/#字段条件)收窄），[模型配置](/zh/modules/pro/erupt-iam/#扩展字段)可为用户、组织、角色等内置模型及标注 `@EruptExtensible` 的业务模型在线追加字段，以及[权限查看](/zh/modules/pro/erupt-iam/#权限查看-access-inspector)与[分级管理员](/zh/modules/pro/erupt-iam/#分级管理员-delegated-admin)
+
+🌟 [表格视图 SHEET](/zh/annotation/vis-sheet)：把模型记录当电子表格编辑，支持区域选择与批量填充、冻结表头、拖拽排序与批量设值，可见行经 [`POST /data/batch/{erupt}`](/zh/advanced/rest-api#batch-read) 一次读取；新增 SHEET 菜单类型，数据字典默认以表格视图打开
+
+🌟 [矩阵视图 MATRIX](/zh/annotation/vis-matrix)：`@MatrixView(rowField, columnField, valueField)` 按两个字段把记录透视成网格，在行列交叉的格子里直接编辑
+
+🌟 [保存的视图](/zh/annotation/vis#保存的视图)：表格的排序、搜索与列设置可保存为个人或共享视图，每个视图还能[自带布局](/zh/annotation/vis#视图自带布局)（分组表格 / 卡片 / 看板 / 日历 / 甘特 / 时间线 / 地图 / 表格视图），没有声明 `@Vis` 的模型也能拖看板、改日历
+
+🌟 [字段级与行级权限扩展点](/zh/advanced/auth#field-row-power)：`FieldPowerHandler` 按场景（列表 / 详情 / 导出 / 新增 / 编辑）隐藏、脱敏、只读或必填字段，`RowPowerHandler` 为列表、统计与按 id 校验注入条件，`RolePower.Row` 可附带 `where` 条件在范围内按字段收窄；角色数据范围新增[本人及下属、所管组织、指定组织](/zh/modules/erupt-upms/org-post#按角色的数据范围)，并在[写入时同样校验](/zh/modules/erupt-upms/org-post#写入时同样校验)
+
+🌟 [站点设置](/zh/modules/erupt-upms/site-setting)：在后台配置标题、Logo、主题色、登录页布局与公告、页脚、水印、语言、默认首页、顶部链接与默认皮肤，保存即覆盖 `app.js` 对应项；支持[维护模式](/zh/modules/erupt-upms/site-setting#维护模式)、[只读模式](/zh/modules/erupt-upms/site-setting#只读模式)与灰度 / 高对比滤镜，租户可[逐项覆盖](/zh/modules/erupt-upms/site-setting#多租户)平台设置
+
+🌟 [`EruptModifyGate`](/zh/advanced/data-proxy-crud#modify-gate) 写入接管 SPI：增删改落表前由第一个应答的 Bean 接管变更；erupt-flow 借此实现[表格增删改走审批](/zh/modules/pro/erupt-flow/development#表格增删改审批)，新增记录可选发起时入库或审批通过后入库
+
+🌟 erupt-flow：设计器内[流程仿真](/zh/modules/pro/erupt-flow/development#流程仿真)试跑规则；[审批中心](/zh/modules/pro/erupt-flow/development#审批中心)重做，支持关键字搜索、批量审批、等待时长与快捷键；[审批超时](/zh/modules/pro/erupt-flow/development#审批超时)从节点到达时计时；流程 Cube 新增[效率指标](/zh/modules/pro/erupt-flow/development#效率指标)，`FlowProxy` 新增 `onFinish` / `onWithdraw` / `onTerminate` 回调；待办、实例与审批记录作为 [AI 工具](/zh/modules/pro/erupt-flow/development#ai-工具)开放
+
+🌟 erupt-cube [数据大屏](/zh/modules/pro/erupt-cube/visual-analysis#数据大屏)：仪表盘新增自由布局类型，支持图层、组件、强调色、配色与标题栏样式；新增排行、翻牌器、KPI 组与水波图[图表类型](/zh/modules/pro/erupt-cube/visual-analysis#图表类型)
+
+🌟 [erupt-cloud 协议 v2](/zh/modules/cloud-server#protocol-v2)：节点只声明自己设置的部分，Server 补全构建、规范化并校验请求、执行节点声明的权限；[erupt-cloud-node-lite](/zh/modules/cloud-node-lite#protocol-v2) 改走 v2，所有调用均需签名；新增可选的 [`batch` 能力](/zh/modules/cloud-server#batch-read)
+
+🌟 [一次报告所有出错字段](/zh/advanced/data-proxy-validate#field-errors)：保存被拒时 `R.errors` 按表单顺序列出每个字段的 `{field, message}`，表单逐项标红；`DataProxy#validate` 可用 `EruptFieldException.of(Product::getPrice, "...")` 指明字段
+
+🌟 [标签页菜单 TABS](/zh/modules/erupt-upms/menu#标签页菜单-tabs)：子菜单作为页面内的标签；菜单值支持[参数](/zh/modules/erupt-upms/menu#菜单值参数)，如 `Model?vis=board`
+
+🌟 [分级管理员](/zh/modules/erupt-upms/user#分级管理员-upmsadminscope) `UpmsAdminScope` 限定管理员可管理的用户与角色；[登录策略](/zh/modules/erupt-upms/user#登录策略-loginpolicy) `LoginPolicy` SPI 在登录、签发会话与改密时统一把关，策略拒绝不计入登录锁定
+
+🧩 皮肤：新增 [Polaris 与 Neon](/zh/guide/ui#新增与移除的皮肤)，Neon 与 Terminal 仅提供深色；移除 Material 皮肤
+
+🧩 顶部搜索改为[命令面板](/zh/guide/ui#命令面板)；会话过期时[原地重新登录](/zh/guide/ui#会话过期后原地重新登录)，不丢失当前页面；表格支持[三档行密度](/zh/guide/ui#行高与密度)并按模型记住；分步表单的步骤描述收进问号提示；模型页的视图、搜索、树节点与作用域[写入 URL](/zh/guide/ui#页面状态写入-url)
+
+🧩 [`Edit.colSpan`](/zh/annotation/edit#colspan-跨列) 让字段在表单中跨 1 ~ 3 列，设计器可拖拽调整；[`@Search(fillAdd)`](/zh/annotation/search#filladd-从搜索条件填充新增) 新增时带入当前搜索条件；[`@Search(notNull)`](/zh/annotation/search#notnull-必填搜索项) 的「为空 / 不为空」视为已填写；[`@Layout(autoQuery)`](/zh/annotation/layout#autoquery-自动查询) 选择类条件变化即查询
+
+🧩 [`EditExpr`](/zh/annotation/on-change#edit-expr) 让 OnChange 把字段换成另一种控件，[配置中心](/zh/modules/erupt-config#配置项)的值随类型切换为数字框、开关、日期、取色器、标签等；一对多子表行的选项可用 [`ChoiceType.PARENT`](/zh/field-types/choice#parent-depend) 跟随主表单字段
+
+🧩 [TAGS 可绑定 `String[]` / `List<String>`](/zh/field-types/tags#绑定数组或列表)；[COLOR 字段可搜索](/zh/annotation/search#颜色字段搜索)；自定义数据源可重写 [`findDataByIds`](/zh/advanced/custom-datasource#find-data-by-ids) 支持批量读取
+
+🧩 AI：新会话[自动生成标题](/zh/modules/erupt-ai/chat#auto-title)（`erupt.ai.auto-title` 可关闭）；决策、通知、Atlas、评论、记录历史模块提供 [AI 工具](/zh/modules/erupt-ai/tools#module-tools)，Claw 可执行行操作；租户用户不再获得[平台级工具](/zh/modules/erupt-ai/tools#platform-toolbox)；页头作用域与语言[带入工具执行](/zh/modules/erupt-ai/tools#tool-context)；LLM 报错的对话轮次也会保存；Moonshot 默认模型改为 kimi-k3；RAG 知识文档按页头所选知识库过滤
+
+🧩 [Atlas](/zh/modules/erupt-atlas#open-page-access) 可直接打开模型页面并查看哪些角色能访问；表单视图提示未保存的改动与未填的必填项；子表行在表单旁并排展开；带颜色的选项显示为着色标签；周选择器使用 ISO 周
+
+🧩 前端瘦身：移除 moment、lodash、print-js 等依赖，首屏资源由 3.81 MB 降至 3.26 MB；上传超过 Spring multipart 上限时[提示具体上限](/zh/advanced/upload#multipart-limit)；[H2 下自动为标识符加引号](/zh/guide/database#h2)，避免保留字 `value` 导致启动失败；功能权限按钮名称支持多语言
+
+🐞 修复编辑保存时子表提交对象触发 `detached entity passed to persist`；一对多子表行每次打开顺序不同；复制行报错
+
+🐞 修复 TIME 字段保存时 `LocalTime` 序列化失败；令牌对应的用户已不存在时返回 500 而非 401 导致页面卡死；PASSWORD 视图误遮蔽引用字段的其他列；SINGLE / MULTI 行操作未选行时仍提示执行成功；`PagingType.NONE` 一次读取的行数不足
+
+🐞 修复 devtools 等场景重启上下文后模块与模型被重复计数；新数据库旁存在旧版标记文件时跳过初始化数据；AI 对话 Cube 在 PostgreSQL / H2 等数据库因 `user` 别名报错；多个模块 i18n 键重复导致翻译随机
+
+🐞 修复列表含 JSON 列存储的集合字段（如 `Set<String>` 多选）时报 `is not joinable`；AI 新增 / 修改数据与执行行操作时模型传入的字段被丢成空对象；租户 CSS / JS 超过 255 字符无法保存；甘特图工具栏与时间轴固定显示中文、高德地图不随界面语言切换
+
+### 数据库变更
+
+::: details 展开表结构变更与 SQL（MySQL 语法，其他数据库请自行转换）
+> 表结构变更由 JPA / Hibernate 在启动时自动执行，仅当项目禁用了自动 DDL（`spring.jpa.hibernate.ddl-auto=none` 或 `validate`）时才需手动执行。
+
+本版本涉及：
+
+- `e_flow` 新增 `actions`、`persist` 列，`e_flow_instance` 新增 `action`、`commit_error`、`duration_seconds` 列，`e_flow_instance_approval_task` 新增 `handle_seconds` 列（引入 erupt-flow 时）
+- `e_cube_dashboard` 新增 `type` 列（引入 erupt-cube 时）
+- `e_tenant_config` 的 `css`、`js` 列由 `VARCHAR(255)` 改为 `LONGTEXT`（引入 erupt-tenant 时）。Hibernate 不会修改已有列的类型，需手动执行
+
+新表由 Hibernate 自动创建，无需手动执行：
+
+- erupt-upms：`e_upms_site_setting`（站点设置）、`e_upms_table_view`（保存的视图）
+- erupt-feedback：`e_feedback`、`e_feedback_target`
+
+另外，[运行时扩展字段](/zh/modules/erupt-designer#extend-mode)会在发布时由 erupt 直接执行 `ALTER TABLE … ADD` 为模型表追加列（与 `ddl-auto` 设置无关），使用该功能时数据库账号需具备 `ALTER` 权限。
+
+**`e_flow` / `e_flow_instance` / `e_flow_instance_approval_task` 新增字段（erupt-flow）**
+
+```sql
+ALTER TABLE e_flow                        ADD COLUMN actions          VARCHAR(2000) COMMENT '经由该流程审批的表格操作';
+ALTER TABLE e_flow                        ADD COLUMN persist          VARCHAR(255)  COMMENT '新增记录入库时机 BEFORE / AFTER_APPROVAL';
+ALTER TABLE e_flow_instance               ADD COLUMN action           VARCHAR(255)  COMMENT '发起实例的表格操作 ADD / EDIT / DELETE';
+ALTER TABLE e_flow_instance               ADD COLUMN commit_error     VARCHAR(2000) COMMENT '审批通过后写入失败的原因';
+ALTER TABLE e_flow_instance               ADD COLUMN duration_seconds BIGINT        COMMENT '发起到结束的秒数';
+ALTER TABLE e_flow_instance_approval_task ADD COLUMN handle_seconds   BIGINT        COMMENT '任务等待处理的秒数';
+
+UPDATE e_flow SET persist = 'BEFORE' WHERE persist IS NULL;
+```
+
+**`e_cube_dashboard` 新增字段（erupt-cube）**
+
+```sql
+ALTER TABLE e_cube_dashboard ADD COLUMN type VARCHAR(255) COMMENT '仪表盘类型 DASHBOARD / SCREEN';
+
+UPDATE e_cube_dashboard SET type = 'DASHBOARD' WHERE type IS NULL;
+```
+
+**`e_tenant_config` 修改字段类型（erupt-tenant，需手动执行）**
+
+```sql
+ALTER TABLE e_tenant_config MODIFY COLUMN css LONGTEXT COMMENT '租户 CSS';
+ALTER TABLE e_tenant_config MODIFY COLUMN js  LONGTEXT COMMENT '租户 JS';
+```
+
+:::
+
 ## 2.4.0（2026-11-01） <Badge type="tip" text="Spring Boot 3.5.16" />
 
 :::warning 升级须知
-升级前请阅读 [V 2.4.0 升级指南](/zh/guide/upgrade#v-2-4-0-升级指南)：导出按钮默认开启、选项值与表单限制改为服务端强制校验、`erupt.init-method-enum` 改名为 `erupt.init-modules-menu`、反向代理后需配置 `erupt.upms.trusted-proxies`、用户 / 角色 / 组织 / 岗位等表新增 `tenant_id` 列，erupt-cloud 节点需同步升级，并有[数据库变更](#数据库变更)。
+升级前请阅读 [V 2.4.0 升级指南](/zh/guide/upgrade#v-2-4-0-升级指南)：导出按钮默认开启、选项值与表单限制改为服务端强制校验、`erupt.init-method-enum` 改名为 `erupt.init-modules-menu`、反向代理后需配置 `erupt.upms.trusted-proxies`、用户 / 角色 / 组织 / 岗位等表新增 `tenant_id` 列，erupt-cloud 节点需同步升级，并有[数据库变更](#数据库变更-1)。
 :::
 
 🦞 开源 [erupt-share](/zh/modules/erupt-share) 公开链接模块：登录用户为一个表单或自己持有的任意菜单页面签发链接，访问者无需账号即可填表、查看报表 / 仪表盘 / 画布；链接可设有效期、访问次数与密码，随时关闭；访问会话只拿到目标所需的最小权限，其余接口一律 403
@@ -168,7 +274,7 @@ ALTER TABLE e_tenant_package ADD COLUMN trial_days INT COMMENT '试用天数';
 ## 2.3.0（2026-09-24） <Badge type="tip" text="Spring Boot 3.5.16" />
 
 :::warning 升级须知
-升级前请阅读 [V 2.3.0 升级指南](/zh/guide/upgrade#v-2-3-0-升级指南)：登录锁定默认开启、改密后其他会话下线、`app.js` 中 `logoPath: null` 改为不显示 Logo，并有[数据库变更](#数据库变更-1)。
+升级前请阅读 [V 2.3.0 升级指南](/zh/guide/upgrade#v-2-3-0-升级指南)：登录锁定默认开启、改密后其他会话下线、`app.js` 中 `logoPath: null` 改为不显示 Logo，并有[数据库变更](#数据库变更-2)。
 :::
 
 🦞 开源 [erupt-sso](/zh/modules/erupt-sso) 单点登录模块：OAuth2 授权码 + PKCE，内置 Keycloak、Okta、Auth0、Entra ID、GitHub、飞书、钉钉、企业微信、微信等 17 种[供应商预设](/zh/modules/erupt-sso#供应商预设)，选好类型贴上凭据即可；认证源在后台配置、不用重启，授权码在服务端交换，token 不经 URL 传递
@@ -298,7 +404,7 @@ ALTER TABLE e_remote_host ADD COLUMN file_transfer BIT(1) DEFAULT b'1' COMMENT '
 
 **erupt-designer 数据迁移到内嵌 SQLite**：业务数据不再存放于主库 `e_designer_data` 表，**不会自动迁移**，该文件需单独纳入备份与持久化卷。
 
-另有数据库表结构变更，见本版本末尾的[数据库变更](#数据库变更-2)。
+另有数据库表结构变更，见本版本末尾的[数据库变更](#数据库变更-3)。
 :::
 
 🦞 开源 [erupt-atlas](/zh/modules/erupt-atlas) 模型图谱模块：注解里已有的关系直接画成图，含血缘追溯、依赖分层、模块耦合矩阵、影响面分析，以及循环引用 / 共享表 / 孤岛模型的结构体检

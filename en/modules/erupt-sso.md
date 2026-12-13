@@ -1,6 +1,6 @@
 # Erupt SSO Single Sign-On
 
-erupt-sso lets erupt delegate login to an external identity provider: OIDC services such as Keycloak, Authing and Okta, platforms that only offer OAuth 2.0 such as GitHub, Gitee and Feishu, and SAML 2.0 identity providers such as AD FS and Microsoft Entra ID (2.4.0+). Providers are configured as rows in the admin UI under **System Management → SSO Provider** — pick a provider preset, paste the client credentials, and that is it: no code, no config file, no restart; the login page shows the button as soon as the row is saved.
+erupt-sso lets erupt delegate login to an external identity provider: OIDC services such as Keycloak, Authing and Okta, platforms that only offer OAuth 2.0 such as GitHub, Gitee and Feishu, and SAML 2.0 identity providers such as AD FS and Microsoft Entra ID (2.4.0+). Providers are configured as rows in the admin UI under **Integrations → SSO Provider** — pick a provider preset, paste the client credentials, and that is it: no code, no config file, no restart; the login page shows the button as soon as the row is saved.
 
 > Minimum version: **2.3.0**; SAML 2.0 and tenant providers need **2.4.0**
 
@@ -70,7 +70,7 @@ Rows created before 2.3.0 have an empty `type` column and behave as `OAUTH2`, un
 
 ![SSO provider list](/sso/providers.png)
 
-**System Management → SSO Provider**; every row is one provider. The usual order of filling it in: pick the matching preset in **Provider Type**, which fills the endpoints, scopes and claim fields; paste the Client ID / Client Secret from the provider's console; and for a self-hosted service replace the `<host>`, `<realm>`, `<agentid>` style placeholders left in the URLs, then save. Choosing **Custom** leaves every field to you and runs plain OAuth 2.0. The form has four groups:
+**Integrations → SSO Provider**; every row is one provider. The usual order of filling it in: pick the matching preset in **Provider Type**, which fills the endpoints, scopes and claim fields; paste the Client ID / Client Secret from the provider's console; and for a self-hosted service replace the `<host>`, `<realm>`, `<agentid>` style placeholders left in the URLs, then save. Choosing **Custom** leaves every field to you and runs plain OAuth 2.0. The form has four groups:
 
 ### Basic
 
@@ -221,7 +221,7 @@ Every `Attribute` in the assertion becomes a claim under its `Name`; one with a 
 
 ### Setup steps
 
-1. Under **System Management → SSO Provider** add a row, pick the matching SAML preset, and replace the `<placeholder>` in the single sign-on URL and entity id.
+1. Under **Integrations → SSO Provider** add a row, pick the matching SAML preset, and replace the `<placeholder>` in the single sign-on URL and entity id.
 2. Put the SP entity id you intend to give erupt (such as `https://admin.example.com/erupt`) in **Client ID**; **Redirect URI** usually stays empty.
 3. Take the signing certificate from the IdP metadata (`FederationMetadata.xml` for AD FS, the "SAML Signing Certificate" of the enterprise application for Entra), paste it into **IdP Certificate**, save.
 4. Register erupt as an SP at the IdP: import the SP metadata served at `GET https://<erupt host>/erupt-api/sso/saml/<code>/metadata`, or enter the SP entity id and the ACS URL `https://<erupt host>/erupt-api/sso/callback/<code>` by hand. The metadata declares `AuthnRequestsSigned="false"`, `WantAssertionsSigned="true"` and the `unspecified` NameID format.

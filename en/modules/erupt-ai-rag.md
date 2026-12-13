@@ -75,6 +75,8 @@ Go to **AI → Knowledge Base** to create a knowledge base, select an embedding 
 | Top K | 5 | Number of chunks returned per retrieval |
 | Min Score | 0.5 | Similarity threshold (0–1); lower-scored results are dropped |
 
+![New knowledge base](/ai/knowledge-base-edit.png)
+
 > 💡 The **Remark** field is read by the AI to decide which knowledge base fits the current question — describe the content scope clearly.
 
 Upload documents under a knowledge base (supports `txt` / `md` / `markdown`, or paste text directly). The system automatically chunks and embeds them, with status flowing: `Pending → Embedding → Ready` (errors are shown on failure and documents can be re-embedded).

@@ -44,7 +44,7 @@ flowchart LR
 
 ## Feature Guide
 
-The menus created under "System Management" at startup, each with its own page:
+The menus created at startup, each with its own page. Since 2.5.0 they sit under three roots: **System Management** (people, permissions and platform settings), **Integrations** (Open API and other outside connections) and **Audit & Logs** (online users and the logs), see [Menu Management](/en/modules/erupt-upms/menu#system-management-integrations-audit-logs):
 
 | Page | What it solves |
 |---|---|
@@ -52,6 +52,7 @@ The menus created under "System Management" at startup, each with its own page:
 | [Role Management](/en/modules/erupt-upms/role) | Bundle menus into job duties, and stop operators from granting more than they hold |
 | [Organizations & Posts](/en/modules/erupt-upms/org-post) | The org tree and post ranks, and the data scopes built on them |
 | [User Management](/en/modules/erupt-upms/user) | Account lifecycle: password policy, locking, expiry, IP whitelist, password reset |
+| [Site Settings](/en/modules/erupt-upms/site-setting) | Change brand, login page, appearance defaults, languages, navigation links, read-only / maintenance mode and watermark online, without app.js edits or a restart, overridable per tenant (2.5.0+) |
 | [Data Dictionary](/en/modules/erupt-upms/dict) | Turn enums scattered through code into key-values maintained online |
 | [Open API](/en/modules/erupt-upms/open-api) | Issue an APPID + Secret so an external system can call APIs as a given user |
 | [Online Users](/en/modules/erupt-upms/online) | Who is signed in right now, from where, and force them out in one click |
@@ -108,9 +109,11 @@ Code-level extensions of the permission system live in the Advanced section:
 |---|---|
 | Single sign-on, custom login logic (LDAP / SMS codes), issuing tokens yourself | [Login & Authentication](/en/advanced/auth) |
 | Replace the login page | [Login & Authentication → Custom Login Page](/en/advanced/auth#custom-login-page) |
+| A policy around sign-in: password rules, sign-in hours, mandatory MFA | [User Management → Login Policy](/en/modules/erupt-upms/user#login-policy-loginpolicy) |
+| Delegated admins who manage only some organizations' users and hand out only some roles | [User Management → Delegated Admins](/en/modules/erupt-upms/user#delegated-admins-upmsadminscope) |
 | Require login or a menu permission on your own API | [REST API permissions](/en/advanced/rest-api) |
 | Filter data by organization / post / creator | [PreDataProxy and Lookers](/en/advanced/pre-data-proxy) |
 | Use a dictionary as dropdown options | [CHOICE → Dictionary options](/en/field-types/choice#dictionary-options) |
 | Declare module menus, group and docs link in code | [Plugin Development](/en/advanced/plugin) |
 | Multi-tenant SaaS: tenant isolation, tenant login page | [erupt-tenant](/en/modules/pro/erupt-tenant/) |
-| Watermark, captcha threshold, session length | [Configuration](/en/guide/configuration) |
+| Watermark, captcha threshold, session length | [Configuration](/en/guide/configuration); the watermark can also be changed online in [Site Settings](/en/modules/erupt-upms/site-setting#watermark) |

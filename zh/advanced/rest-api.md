@@ -118,3 +118,14 @@ mvn -pl erupt-test -Popenapi process-classes
 | `POST /erupt-api/excel/export/{erupt}?format=csv` | 导出时用 `format` 查询参数选择格式，不传仍为 Excel；`ids` 参数可只导出指定主键的行 |
 
 单元格编辑接口 `POST /erupt-api/data/modify/{erupt}/update-cell` 的说明见 [@Power cellEdit](/zh/annotation/power#celledit-单元格编辑)，页头作用域接口 `GET/POST /erupt-api/scope` 见 [@EruptScope](/zh/annotation/erupt-scope#接口)。
+
+### 按主键批量读取 <Badge type="tip" text="v2.5.0+" /> {#batch-read}
+
+```
+POST /erupt-api/data/batch/{erupt}
+请求体：["1", "2", "3"]
+```
+
+一次返回多个主键对应的记录，顺序与请求一致，不存在的主键直接略过；每条记录与 `GET /erupt-api/data/{erupt}/{id}` 返回的结构相同（以字段名为键的 Map）。需要编辑或查看详情权限，并对每个主键做行级权限校验。表格视图（Sheet）用它代替逐行请求。
+
+数据源层面对应 `IEruptDataService.findDataByIds`：JPA、JDBC、MongoDB 与 designer 存储都用一条 `IN` 查询完成（每 500 个主键一批），自定义数据源默认逐个调用 `findDataById`，见 [自定义数据源](/zh/advanced/custom-datasource#find-data-by-ids)。erupt-cloud 的节点模型同样支持，见 [Cloud Server](/zh/modules/cloud-server#batch-read)。

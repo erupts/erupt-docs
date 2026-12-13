@@ -44,13 +44,27 @@ Each module's root menus sit in a fixed range by purpose, and the sidebar uses t
 
 | Group | Sort range | Built-in examples |
 | --- | --- | --- |
-| Platform `PLATFORM` | 0 – 20 | Home 0, System Management 10 |
+| Platform `PLATFORM` | 0 – 20 | Home 0, System Management 10, Integrations 12, Audit & Logs 14 |
 | Business `BUSINESS` | 30 – 80 | Reports 30, Notice Manager 60, Print Manager 70 |
 | AI `AI` | 100 – 150 | AI Manager 100, Knowledge Base 120, AI Staff 130, AI Decision 140, AI Dev 150 |
 | Developer tools `DEV_TOOLS` | 200 – 240 | Model Atlas 230, Config 240 |
 | Operations `OPS` | 300 – 340 | System Monitoring 300, Job Manager 310, Remote Desktop 330, Micronode Management 340 |
 
 To place a menu right after a given sibling, use `MetaMenu.after(code)` instead of a hard-coded sort value, see [Plugin Development](/en/advanced/plugin#metamenu-after).
+
+### System Management, Integrations, Audit & Logs <Badge type="tip" text="v2.5.0+" />
+
+Since 2.5.0 the former System Management is split into three roots. A module whose page is administrative hangs it under one of them by purpose instead of adding a root of its own:
+
+| Root menu | Code | Sort | Contents | Declared through |
+| --- | --- | --- | --- | --- |
+| System Management | `$manager` | 10 | People, permissions and the platform itself: menus, roles, organizations, posts, users, dictionaries, [Site Settings](/en/modules/erupt-upms/site-setting), Module Center | `EruptUpmsAutoConfiguration.managerMenu()` |
+| Integrations | `$integration` | 12 | What connects erupt to the outside: Open API, [single sign-on](/en/modules/erupt-sso), [webhooks](/en/modules/erupt-webhook), [share links](/en/modules/erupt-share) | `EruptUpmsAutoConfiguration.integrationMenu()` |
+| Audit & Logs | `$audit` | 14 | Who is online and what happened: online users, login log, operation log, [revisions](/en/modules/erupt-revision), [comments](/en/modules/erupt-comment), [feedback](/en/modules/erupt-feedback), system log | `EruptUpmsAutoConfiguration.auditMenu()` |
+
+If your own module only adds an administrative page, take one of these roots from the methods above in `initMenus()` and hang the page under it (the three are shared menus declared by several modules, so always build them through the methods to keep the codes identical).
+
+On upgrade, [automatic module menu maintenance](#automatic-module-menu-maintenance) moves the pages under their new roots, and **existing roles need no new grants**: roles and tenant packages grant menus by id while the sidebar is built down from the roots, so loading a user's menus adds the **pure folders** (menus with no type and no value) above every granted menu. A folder opens nothing, so adding it grants nothing; a disabled folder stops the walk, which is how a whole branch is hidden on purpose.
 
 ## Module Center
 
@@ -73,6 +87,8 @@ The page's endpoints `GET /erupt-api/modules` and `POST /erupt-api/modules/{name
 | Table | Erupt class name (case-insensitive) | Table view |
 | Tree | Erupt class name (case-insensitive) | Tree view |
 | Form | Erupt class name (case-insensitive) | Opens straight into the form view |
+| Sheet View | Erupt class name (case-insensitive) | Opens the records as an editable sheet, saved cell by cell (2.5.0+). Function buttons are generated as for a table; the built-in dictionary and dictionary item menus are of this type |
+| Tab Page | Leave empty | A page whose tabs are its child menus, see [Tab Page Menus](#tab-page-menus-tabs) (2.5.0+) |
 | Link | A URL | Opens inside the menu container (iframe) |
 | Micro-frontend Link | A URL | Opens in the micro-frontend container (2.2.0+). For targets that refuse framing via `X-Frame-Options` / `frame-ancestors` but allow cross-origin reads |
 | New Tab | A URL | Opens in a new browser tab |
@@ -83,6 +99,41 @@ The page's endpoints `GET /erupt-api/modules` and `POST /erupt-api/modules/{name
 | Interface Name | API name | API permission string, used with `@EruptMenuAuth` |
 | Report | Report code | Requires the erupt-report module |
 | Template | Template filename (under the tpl directory) | Requires the erupt-tpl module |
+
+The type value of a table, sheet, tree or form menu may carry parameters, see [Menu Value Parameters](#menu-value-parameters).
+
+## Tab Page Menus (TABS) <Badge type="tip" text="v2.5.0+" />
+
+A menu of type **Tab Page** (`tabs`) shows its **child menus** as tabs on one page — a handy way to keep related tables together, such as an Orders page with Orders / Refunds / Invoices tabs.
+
+![Tab page menu](/upms/menu-tabs.png)
+
+- A tab page menu **needs no type value** of its own; the frontend opens it by its code (route `/build/tabs/<code>`). The current tab is kept in the address as `?tab=<child menu code>`, so a refresh or a shared link stays on the same tab.
+- Child menus that can be tabs: **Table, Sheet View, Tree, Form, Link**. Children of any other type stay in the menu tree only.
+- Each tab is **granted on its own** through its menu: a tab the user may not open is simply not there; with a single tab granted, its page shows alone without the tab bar; with none, an empty state.
+- A tab is drawn the first time it is picked and keeps its state when another is picked.
+- In the sidebar a tab page menu is one item and its children are not listed under it; picking one of the children from the menu search opens the tab page on that tab.
+
+Declared in code:
+
+```java
+MetaMenu orders = MetaMenu.createSimpleMenu("order-center", "Order Center", null, null, 30, MenuTypeEnum.TABS.getCode());
+menus.add(orders);
+menus.add(MetaMenu.createEruptClassMenu(Order.class, orders, 10));
+menus.add(MetaMenu.createEruptClassMenu(Refund.class, orders, 20));
+menus.add(MetaMenu.createSimpleMenu("order-board", "Order Board", "Order?vis=board", orders, 30, MenuTypeEnum.TABLE.getCode()));
+```
+
+## Menu Value Parameters <Badge type="tip" text="v2.5.0+" />
+
+The type value of a table, sheet, tree or form menu may carry `?` parameters after the Erupt class name. Only the part before `?` is the model name, and only that part counts for permissions, function buttons and model lookup. The parameter the frontend reads today is `vis`: the `code` of the `@Vis` view to open on.
+
+| Type value | Effect |
+| --- | --- |
+| `Order` | Opens Order on the view the user picked last |
+| `Order?vis=board` | Opens Order on the view whose `code = "board"` |
+
+So one model can have several menus — an order list and an order board, say, or one tab each in a tab page menu. The function buttons under the first menu are coded like `Order@ADD`; those generated under a later menu of the same model are coded `<menu code>@ADD` but carry **the same menu value**, so granting Add under either menu allows adding Orders.
 
 ## Link vs Micro-frontend Link
 

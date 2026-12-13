@@ -349,3 +349,127 @@ public class OauthCallbackController {
 
 }
 ```
+
+## Field-Level and Row-Level Permission Extension Points <Badge type="tip" text="v2.5.0+" /> {#field-row-power}
+
+`@Power` decides whether a user may do something to a model at all. Since 2.5.0 erupt-core adds two finer extension points: **what a given field looks like to the current user** (`FieldPowerHandler`) and **which rows the current user can reach** (`RowPowerHandler`). Both live in `xyz.erupt.annotation.fun`; the framework applies them on every read and write path, so business code does not change.
+
+### FieldPowerHandler: access per field and scene
+
+```java
+public interface FieldPowerHandler {
+
+    // Restricted fields of the model for the current user: field name -> (scene -> access); never null
+    Map<String, Map<Scene, Access>> restrict(String erupt);
+
+}
+```
+
+A field missing from the map, or a scene missing from a field's entry, is **fully open**; an empty map changes nothing.
+
+| `Scene` | Meaning |
+| --- | --- |
+| `LIST` | Table rows and every view drawn from them, with their search, sort and column statistics |
+| `DETAIL` | One record opened: the detail view, and the values an edit form starts from |
+| `EXPORT` | Rows written to a file |
+| `ADD` | A record being added (writes) |
+| `EDIT` | A stored record being changed (writes) |
+
+| `Access` (strictest first) | Effect | Scenes |
+| --- | --- | --- |
+| `HIDDEN` | Gone from the scene, value and all; in a write scene the form leaves the field out and the field is closed | Any |
+| `MASKED` | Shown masked (text keeps its ends, e.g. `138****1234`, an e-mail keeps its domain, anything else becomes `***`), never searched, sorted or totalled; read-only where it writes | All but `ADD` |
+| `READONLY` | Shown in full, not writable | `ADD`, `EDIT` |
+| `REQUIRED` | Writable and may not be left empty | `ADD`, `EDIT` |
+
+The rules are applied by the field proxy (table, detail and edit form builds), list rows, save validation, Excel export, board / calendar / gantt drag writes, [revision](/en/modules/erupt-revision) history and [share links](/en/modules/erupt-share). A field hidden or masked in the detail is also locked in the edit form: a value one cannot read is not one to overwrite. With several handlers registered, a field takes the **strictest** access of each scene.
+
+### RowPowerHandler: a row condition
+
+```java
+public interface RowPowerHandler {
+
+    // A condition in the data source's own syntax (HQL for JPA) that only the rows the current user may reach meet; null: every row
+    String condition(String erupt);
+
+}
+```
+
+The condition joins **every** query that lists the model's rows, the column statistics query, and the check an id passes before its record is opened, changed or deleted, so a row left out is missing on every path. The conditions of several handlers all apply. Remote (erupt-cloud node) models are left to the node, which restricts its own rows.
+
+### Registering
+
+Both are plain Spring beans that register themselves with `FieldPowerInvoke` / `RowPowerInvoke` in a static block:
+
+```java
+@Service
+public class MyRowPowerHandler implements RowPowerHandler {
+
+    static {
+        RowPowerInvoke.register(MyRowPowerHandler.class);
+    }
+
+    @Resource
+    private EruptUserService eruptUserService;
+
+    @Override
+    public String condition(String erupt) {
+        if (!erupt.equals(Order.class.getSimpleName())) return null;
+        // the HQL aliases the model by its erupt name
+        return erupt + "." + LambdaSee.field(Order::getCreateUid) + " = " + eruptUserService.getCurrentUid();
+    }
+
+}
+```
+
+:::warning The condition is written into the query
+The string `condition` returns goes into the HQL as is. Build it only from trusted server-side values (the current user's id, organization ids), never from request parameters.
+:::
+
+### erupt-upms: the RolePower SPI for role-based rules
+
+With erupt-upms on the classpath, the built-in `UpmsFieldPowerHandler` and `UpmsRowPowerHandler` merge the rules of a user's roles and feed them to the two extension points. Where a role's rules come from is the SPI `xyz.erupt.upms.spi.RolePower`; upms keeps no rule of its own — **without a `RolePower` bean every field is open and a model's rows keep the reach its class gives them** (`LookerSelf` / `LookerOrg` / `LookerPostLevel`).
+
+```java
+public interface RolePower {
+
+    // What the role restricts: model -> field -> scene -> access; anything left out is open
+    default Map<String, Map<String, Map<Scene, Access>>> fields(EntityManager em, EruptRole role) {
+        return Map.of();
+    }
+
+    // The role's rule on the model's rows; null: the reach the model's class gives it
+    default Row row(EntityManager em, EruptRole role, String erupt) {
+        return null;
+    }
+
+    // owner: the model's field saying whose a row is, a to-one reference to a user or an organization
+    // where: an HQL condition under the model's name the rows have to meet besides; null narrows no further
+    record Row(Scope scope, String owner, Collection<Long> orgs, String where) { }
+
+}
+```
+
+| `Scope` | Rows reached |
+| --- | --- |
+| `SELF` | The user's own |
+| `SELF_AND_SUBORDINATE` | The user's own, and those of users of the same organization on a post of lower weight |
+| `ORG` | The user's organization's |
+| `ORG_AND_SUB` | The user's organization and every one under it |
+| `ORG_AND_MANAGED` | `ORG_AND_SUB`, plus the organizations the user heads or supervises and every one under them |
+| `CUSTOM_ORG` | The organizations the rule's `orgs` names |
+| `ALL` | Every row |
+
+`where` narrows a scope by the model's fields: the rule reaches the rows of its scope that **also meet** `where`; with `ALL` it filters by `where` alone, and `owner` may then be empty. `where` goes into the query, so the bean writes it itself and **never** out of text a user typed (erupt-iam's [field conditions](/en/modules/pro/erupt-iam/#field-conditions) keep their values as rows of their own, read by position at query time).
+
+How the rules of several roles meet is up to upms:
+
+- Only the enabled roles that **hold a menu of the model** have a say on it; for a model no menu opens (a sub-table's), every enabled role does
+- Fields: the **most lenient** access wins scene by scene, so a scene stays restricted only when every role restricts it
+- Rows: the reaches of the roles **add up**
+- An administrator (`isAdmin`) is never restricted
+- Rules are read afresh on every request, so a change holds for users already signed in
+
+:::info A ready-made UI
+The commercial module [erupt-iam](/en/modules/pro/erupt-iam/#model-config) implements `RolePower` with two menus, Field Permission and Data Permission, where the rules are configured per role and model in the admin UI.
+:::

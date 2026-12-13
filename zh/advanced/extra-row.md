@@ -2,6 +2,8 @@
 
 通过 [DataProxy](/zh/advanced/data-proxy) 的 `extraRow` 方法向表格追加自定义行，常用于合计、汇总等场景。
 
+![自定义行](/advanced/extra-row.png)
+
 ## 绑定 DataProxy 接口
 
 ```java

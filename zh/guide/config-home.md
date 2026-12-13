@@ -136,7 +136,7 @@ new MutationObserver(syncTheme).observe(root, {attributes: true, attributeFilter
 window.parent.location.hash = "#/build/table/EruptUser";
 ```
 
-**切换皮肤**：宿主暴露了 `window.eruptApplySkin(skin)`，可传 `default` / `classic` / `workspace` / `material` / `liquid-glass` / `brutalist` / `terminal`（`material` 与 `terminal` 为 2.4.0 新增）；默认首页右上角的皮肤切换就是这样实现的。
+**切换皮肤**：宿主暴露了 `window.eruptApplySkin(skin)`，可传 `default` / `classic` / `workspace` / `polaris` / `neon` / `liquid-glass` / `brutalist` / `terminal`（`terminal` 为 2.4.0 新增，`polaris` 与 `neon` 为 2.5.0 新增，`material` 已在 2.5.0 移除）；默认首页右上角的皮肤切换就是这样实现的（其色块列出 Neon 以外的七种皮肤）。
 
 :::warning 注意
 - `_token` 出现在 iframe 地址中，首页必须与工作台同域部署，不要把它放到第三方站点

@@ -96,7 +96,7 @@ public class NodeDemo extends BaseModel {
 
 ## Associating Node Entities on the Server Side
 
-1. Go to System Management → Menu Management → Add
+1. Go to System management → Menu maintenance → Add
 2. Enter the type value in the format: `nodeName.ClassName`. For example, if the node name is `NodeTest`, enter `NodeTest.NodeDemo`
 
 <img src="/cloud/menu-config.png" width="900">

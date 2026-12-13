@@ -60,6 +60,7 @@ const groups = [
             {icon: '🔑', name: 'Erupt SSO', artifact: 'erupt-sso', desc: 'OAuth2 / OIDC 单点登录，后台配置认证源无需重启', link: '/zh/modules/erupt-sso'},
             {icon: '🔗', name: 'Erupt Share', artifact: 'erupt-share', desc: '一条链接对外开放表单或任意菜单页面，可过期、限次、设密码', link: '/zh/modules/erupt-share'},
             {icon: '📡', name: 'Erupt Webhook', artifact: 'erupt-webhook', desc: '数据新增 / 修改 / 删除事件推送到外部 URL，HMAC 签名与重试', link: '/zh/modules/erupt-webhook'},
+            {icon: '📝', name: 'Erupt Feedback', artifact: 'erupt-feedback', desc: '在页面上点选元素留下反馈，带模型 / 字段上下文，后台分派处理与回复', link: '/zh/modules/erupt-feedback'},
             {icon: '🎛️', name: 'Erupt Config', artifact: 'erupt-config', desc: '按 Spring Profile 分层的运行时配置，改完即生效无需重启', link: '/zh/modules/erupt-config'},
             {icon: '🕘', name: 'Erupt Revision', artifact: 'erupt-revision', desc: '字段级记录历史、回滚与回收站', link: '/zh/modules/erupt-revision'},
             {icon: '🗄️', name: 'Erupt File Center', artifact: 'erupt-file-center', desc: 'Finder 式文件中心，浏览上传目录、本地文件夹、S3 与 SFTP', link: '/zh/modules/erupt-file-center'},

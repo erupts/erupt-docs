@@ -159,6 +159,39 @@ public class OrderTypeOnChange implements OnChange<Order> {
 }
 ```
 
+## A Control That Follows Another Field: EditExpr <Badge type="tip" text="2.5.0+" /> {#edit-expr}
+
+A field's control can follow another field: a setting's value typed in a number box when its type is Number, a color picker for Color, tags for List. `xyz.erupt.core.util.EditExpr` writes the expression, so `buildEditExpr` returns it as it is, with no JS written by hand:
+
+| Method | What it does |
+| --- | --- |
+| `EditExpr.type(EditType.NUMBER)` | The control of that type, with the type's defaults |
+| `EditExpr.like(Shapes::getAmount)` | The control another field is declared with: its type and what the type is set up with (`dateType`, `tagsType`, ...). The field may sit in any class, there only to describe the control |
+| `EditExpr.like(edit)` | The same, from an `@Edit` |
+| `EditExpr.desc("...")` | The hint under the field, shown as it is (already in the user's language) |
+| `EditExpr.all(...)` | Several of the above, applied in turn |
+
+```java
+public class ValueShape implements OnChange<Setting> {
+
+    // there only to describe a control, not an entity
+    @EruptField(edit = @Edit(title = "Value", type = EditType.TAGS, tagsType = @TagsType(joinSeparator = ",")))
+    private String many;
+
+    @Override
+    public Map<String, String> buildEditExpr(Setting setting, String[] params) {
+        String expr = "LIST".equals(setting.getType())
+                ? EditExpr.like(ValueShape::getMany)
+                : EditExpr.type(EditType.INPUT);
+        return Map.of(LambdaSee.field(Setting::getValue), expr);
+    }
+}
+```
+
+- The form and the [SHEET view](/en/annotation/vis-sheet) swap the control in place; the old value belonging to the old control, the field is emptied. A record just opened keeps its value and shows it in the control its own values ask for
+- The field itself stays one column of text: numbers, switches, dates and tags are stored the way their control writes them, a key / value map as JSON
+- [Erupt Config](/en/modules/erupt-config#items) items and the [field conditions](/en/modules/pro/erupt-iam/#field-conditions) of erupt-iam data permissions work this way
+
 :::warning
 - Expressions returned by `buildEditExpr` run as JS in the browser. Never concatenate user input into them; decide on the server and concatenate only known values (like `true` / `false` above).
 - When `buildEditExpr` controls a field's visibility, do not also use [@Dynamic](/en/annotation/dynamic) on that field, or the frontend may fire onchange requests in a loop.

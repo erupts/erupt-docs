@@ -135,6 +135,20 @@ With `keep-upload-file-name = true`, files with identical names overwrite each o
 
 > Both properties affect **local storage only**. If you implement `AttachmentProxy` and `isLocalSave()` returns `false`, nothing is written to `upload-path`; the storage path (date directory plus filename) is still derived from `keep-upload-file-name` and passed to `upLoad()` as the `path` argument.
 
+## Upload Size Ceiling <Badge type="tip" text="v2.5.0+" /> {#multipart-limit}
+
+A file over Spring Boot's multipart limit (`spring.servlet.multipart.max-file-size` / `max-request-size`) is refused by the servlet container before any upload code runs, which used to surface as a bare "upload failed". Since 2.5.0 it is answered with a dialog naming **the effective limit** (the smaller of the two, e.g. `50MB`), like the upload rules' own refusals.
+
+That limit is the ceiling of every upload: a larger size in the site settings or in `@AttachmentType(size)` cannot go beyond it, so raise it as well for large files:
+
+```yaml
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+```
+
 ## Interface Reference
 
 ### `@EruptAttachmentUpload` Annotation

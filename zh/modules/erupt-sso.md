@@ -1,6 +1,6 @@
 # Erupt SSO 单点登录
 
-erupt-sso 让 erupt 把登录委托给外部认证源：Keycloak、Authing、Okta 这类 OIDC 服务，GitHub、Gitee、飞书这类只提供 OAuth 2.0 的平台，以及 AD FS、Microsoft Entra ID 这类 SAML 2.0 身份提供者（2.4.0+）。认证源在后台**系统管理 → 单点登录**菜单里以数据行的形式配置：选一个供应商预设、粘贴客户端凭据即可，不写代码、不改配置文件、不重启，保存后登录页立刻出现对应按钮。
+erupt-sso 让 erupt 把登录委托给外部认证源：Keycloak、Authing、Okta 这类 OIDC 服务，GitHub、Gitee、飞书这类只提供 OAuth 2.0 的平台，以及 AD FS、Microsoft Entra ID 这类 SAML 2.0 身份提供者（2.4.0+）。认证源在后台**集成与开放 → 单点登录**菜单里以数据行的形式配置：选一个供应商预设、粘贴客户端凭据即可，不写代码、不改配置文件、不重启，保存后登录页立刻出现对应按钮。
 
 > 最低版本要求：**2.3.0**；SAML 2.0 与租户专属认证源需 **2.4.0**
 
@@ -70,7 +70,7 @@ sequenceDiagram
 
 ![单点登录认证源列表](/sso/providers.png)
 
-**系统管理 → 单点登录**，新增一行即是一个认证源。通常的填写顺序是：先在「供应商类型」里选中对应的预设，表单自动填好接入地址、授权范围和声明字段；再把供应商控制台里拿到的客户端 ID / 密钥粘进来；自建服务的地址里会留有 `<host>`、`<realm>`、`<agentid>` 这类占位符，替换成实际值后保存。选「自定义」则所有字段手填，按标准 OAuth 2.0 处理。表单分四组：
+**集成与开放 → 单点登录**，新增一行即是一个认证源。通常的填写顺序是：先在「供应商类型」里选中对应的预设，表单自动填好接入地址、授权范围和声明字段；再把供应商控制台里拿到的客户端 ID / 密钥粘进来；自建服务的地址里会留有 `<host>`、`<realm>`、`<agentid>` 这类占位符，替换成实际值后保存。选「自定义」则所有字段手填，按标准 OAuth 2.0 处理。表单分四组：
 
 ### 基本信息
 
@@ -221,7 +221,7 @@ SAML 行复用同一张表单，字段按 SAML 的叫法理解；令牌地址、
 
 ### 接入步骤
 
-1. **系统管理 → 单点登录** 新增一行，供应商类型选对应的 SAML 预设，替换单点登录地址与 Entity ID 里的 `<placeholder>`。
+1. **集成与开放 → 单点登录** 新增一行，供应商类型选对应的 SAML 预设，替换单点登录地址与 Entity ID 里的 `<placeholder>`。
 2. 「客户端 ID」填你打算给 erupt 起的 SP Entity ID（如 `https://admin.example.com/erupt`），「回调地址」通常留空。
 3. 从 IdP 的元数据（AD FS 为 `FederationMetadata.xml`，Entra 为企业应用的「SAML 签名证书」）取出签名证书，粘进「IdP 证书」，保存。
 4. 在 IdP 上登记 erupt 为 SP：导入 `GET https://<erupt 域名>/erupt-api/sso/saml/<编码>/metadata` 返回的 SP 元数据，或手工填写 SP Entity ID 与 ACS 地址 `https://<erupt 域名>/erupt-api/sso/callback/<编码>`。元数据声明 `AuthnRequestsSigned="false"`、`WantAssertionsSigned="true"`，NameID 格式 `unspecified`。

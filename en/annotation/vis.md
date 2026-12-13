@@ -40,6 +40,7 @@ public class Task extends BaseModel { ... }
 | `tableView` | Table grouping configuration, active when `type = TABLE`, see [TABLE View: Grouping](#table-view-grouping) below (2.4.0+) |
 | `timelineView` | Timeline configuration, active when `type = TIMELINE`, see [TIMELINE View](/en/annotation/vis-timeline) (2.4.0+) |
 | `mapView` | Map configuration, active when `type = MAP`, see [MAP View](/en/annotation/vis-map) (2.4.0+) |
+| `matrixView` | Matrix configuration, active when `type = MATRIX`, see [MATRIX View](/en/annotation/vis-matrix) (2.5.0+) |
 | `cubeView` | Chart grid configuration, active when `type = CUBE`, see [CUBE View](/en/annotation/vis-cube) (2.4.0+) |
 | `tplView` | Custom template configuration, active when `type = TPL`, see [Custom View](/en/annotation/vis-tpl) |
 
@@ -54,11 +55,13 @@ public class Task extends BaseModel { ... }
 | `BOARD` | Board / kanban view, used with `boardView`, see [Board View](/en/annotation/vis-board) (2.0.0+) |
 | `TIMELINE` | Timeline view, a vertical feed ordered by a date field, used with `timelineView`, see [TIMELINE View](/en/annotation/vis-timeline) (2.4.0+) |
 | `MAP` | Map view, rows as markers on a map, used with `mapView`, see [MAP View](/en/annotation/vis-map) (2.4.0+) |
+| `SHEET` | Sheet view, every cell a form control and rows saved one by one, no further configuration, see [SHEET View](/en/annotation/vis-sheet) (2.5.0+) |
+| `MATRIX` | Matrix view, the records pivoted into rows and columns by two fields and edited where they cross, used with `matrixView`, see [MATRIX View](/en/annotation/vis-matrix) (2.5.0+) |
 | `CUBE` | Chart grid over an `@EruptCube`, used with `cubeView`, see [CUBE View](/en/annotation/vis-cube) (2.4.0+, needs erupt-cube) |
 | `TPL` | Custom template view, used with `tplView`, see [Custom View](/en/annotation/vis-tpl) |
 
 :::info
-The `BOARD`, `CALENDAR`, `MAP` and `CUBE` views load the full result set at once and hide the pager; the other views keep the list's pagination.
+The `BOARD`, `CALENDAR`, `MAP`, `MATRIX` and `CUBE` views load the full result set at once and hide the pager; the other views keep the list's pagination.
 :::
 
 ## visRawTable
@@ -151,3 +154,46 @@ public @interface TableView {
 
 - Columns declaring `@View(statistic = ...)` show a per-group subtotal in each group header and the grand total over the whole query result in the table footer, see [@View statistic Column Statistics](/en/annotation/view#statistic-column-statistics)
 - The grouped view keeps the list's pagination, so grouping applies to the rows of the current page; sort by the group field with `orderBy` to keep one value from being split across pages
+
+## Saved Views <Badge type="tip" text="v2.5.0+" />
+
+Besides the views a developer declares with `@Vis`, users can save the table as they have set it up as a **view**, with no code change. The "Views" menu on the toolbar lists the "Default view" (the table as the model declares it), "Shared views" and "My views"; pick one to switch to it.
+
+What a view keeps:
+
+- the `@Vis` tab it opens on
+- the sort and the search conditions
+- which columns show, and their order
+- an optional **layout** (see below)
+
+Changes made after picking a view are the current user's alone; the toolbar says "The view has unsaved changes" and offers "Save changes to view" (over the view) or "Save as new view". "View settings" renames a view, shares or unshares it, and sets its layout.
+
+### Private and Shared
+
+| | Who sees it | Who may save over, rename or delete it |
+|---|---|---|
+| Private view | Its creator only | Its creator, a super admin |
+| Shared view | Everyone who can open the model (someone else's shared view shows its creator) | Its creator, a super admin |
+
+- Views are stored per model in the `e_upms_table_view` table, so erupt-upms is required; with multi-tenancy they are tenant-scoped, and one tenant never lists another's views
+- A link carrying `?view=<view id>` opens on that view; the browser also remembers the view last used on each model
+
+### A Layout of the View's Own
+
+A view may carry a layout of its own, shown in place of the model's declared views. The layouts on offer:
+
+| Layout | `@Vis` type |
+|--------|-------------|
+| Table (optionally grouped) | `TABLE` + `tableView` |
+| Cards | `CARD` |
+| Board | `BOARD` |
+| Calendar | `CALENDAR` |
+| Gantt | `GANTT` |
+| Timeline | `TIMELINE` |
+| Map | `MAP` |
+| Sheet | [`SHEET`](/en/annotation/vis-sheet) |
+
+- A layout's settings are the attributes of the matching `xxxView` annotation (a board's group and swimlane fields, a calendar's date field, ...), checked by the server against the model: only fields the user can **read** may be named, and a field the view writes back (a board's group / swimlane field, a calendar's or a gantt's dates) must be one the edit form lets the user **change**
+- Settings that run code or reach other models are not offered: a gantt's tree and dependencies, templates, cubes
+- Dragging a board card or moving a calendar or gantt entry on such a layout writes the record back just as on a declared `@Vis`, checking the row permission first
+- A layout can only be set on a table opened from a menu; a model of an erupt-cloud node can have saved views, but not layouts

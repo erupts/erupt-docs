@@ -62,6 +62,15 @@ The `Power` view puts each model's **declared** permissions next to the **functi
 Buttons are read from the menu table. Without `erupt-data-jpa` there is no menu table to read, so that column comes back empty while the declaration side still renders.
 :::
 
+## Open Page and Access <Badge type="tip" text="v2.5.0+" /> {#open-page-access}
+
+With a model selected, the graph and the detail panel answer two permission questions:
+
+- **Open page**: when one of the current user's menus opens the model's own page (a table, sheet, tree or form menu), the graph and the detail offer an "Open page" button that goes straight there; a page the user may not open is never offered
+- **Access**: a new "Access" tab of the detail lists every menu that opens the model with the enabled roles holding it — who can see the model. With no such menu it says no menu opens the model; a menu no role holds is marked as administrators only (an administrator sees every menu without a role, so is not listed)
+
+The access list reads the menu and role tables and needs erupt-data-jpa.
+
 ## Structural audit
 
 The `Audit` view collects four kinds of structural finding:

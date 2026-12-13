@@ -349,3 +349,127 @@ public class OauthCallbackController {
 
 }
 ```
+
+## 字段级与行级权限扩展点 <Badge type="tip" text="v2.5.0+" /> {#field-row-power}
+
+`@Power` 管的是"能不能对这个模型做某件事"，2.5.0 起 erupt-core 另开了两个更细的扩展点：**某个字段对当前用户是什么样子**（`FieldPowerHandler`），以及**当前用户能碰到哪些行**（`RowPowerHandler`）。两者都位于 `xyz.erupt.annotation.fun`，框架在所有读写路径上统一套用，业务代码无需改动。
+
+### FieldPowerHandler：字段在每个场景下的访问级别
+
+```java
+public interface FieldPowerHandler {
+
+    // 当前用户在该模型下受限的字段：字段名 → (场景 → 访问级别)；不得返回 null
+    Map<String, Map<Scene, Access>> restrict(String erupt);
+
+}
+```
+
+Map 中没出现的字段、字段下没出现的场景都**完全开放**，返回空 Map 等于不做限制。
+
+| 场景 `Scene` | 含义 |
+| --- | --- |
+| `LIST` | 表格行，以及由行派生的各种视图、搜索、排序与列统计 |
+| `DETAIL` | 打开单条记录：查看详情，也是编辑表单的初值 |
+| `EXPORT` | 导出到文件的行 |
+| `ADD` | 新增记录（写场景） |
+| `EDIT` | 修改已存记录（写场景） |
+
+| 访问级别 `Access`（由严到宽） | 效果 | 可用场景 |
+| --- | --- | --- |
+| `HIDDEN` | 在该场景中整个消失，连值一起；写场景中表单不出现该字段，且不可写 | 全部 |
+| `MASKED` | 显示但打码（文本保留首尾如 `138****1234`，邮箱保留域名，其余类型显示 `***`），不能搜索、排序、统计；写场景中只读 | 除 `ADD` 外 |
+| `READONLY` | 完整显示，但不可写 | `ADD`、`EDIT` |
+| `REQUIRED` | 可写且不能留空 | `ADD`、`EDIT` |
+
+规则作用于：字段代理（表格 / 详情 / 编辑表单的构建）、列表行数据、保存时的校验、Excel 导出、看板 / 日历 / 甘特的拖拽写入、[数据修订](/zh/modules/erupt-revision)历史以及[分享链接](/zh/modules/erupt-share)。详情中被隐藏或打码的字段在编辑时同样被锁定——看不到的值不应被覆盖。注册了多个 Handler 时，同一字段同一场景取**最严**的级别。
+
+### RowPowerHandler：行级条件
+
+```java
+public interface RowPowerHandler {
+
+    // 返回数据源自身语法的条件（JPA 下为 HQL），只有满足它的行对当前用户可见；返回 null 表示全部行
+    String condition(String erupt);
+
+}
+```
+
+条件会拼进**每一条**列出该模型行的查询、列统计查询，以及按 id 打开、修改、删除记录前的校验，因此被排除的行在任何入口都"不存在"。多个 Handler 的条件同时生效（取交集）。节点模型（erupt-cloud）由节点自行限制行，不套用此条件。
+
+### 注册方式
+
+两个接口都是普通 Spring Bean，并在静态块中向 `FieldPowerInvoke` / `RowPowerInvoke` 注册：
+
+```java
+@Service
+public class MyRowPowerHandler implements RowPowerHandler {
+
+    static {
+        RowPowerInvoke.register(MyRowPowerHandler.class);
+    }
+
+    @Resource
+    private EruptUserService eruptUserService;
+
+    @Override
+    public String condition(String erupt) {
+        if (!erupt.equals(Order.class.getSimpleName())) return null;
+        // HQL 中以模型名作为别名
+        return erupt + "." + LambdaSee.field(Order::getCreateUid) + " = " + eruptUserService.getCurrentUid();
+    }
+
+}
+```
+
+:::warning 条件是拼接进查询的
+`condition` 返回的字符串直接拼进 HQL，只能由服务端可信的值（如当前用户 id、组织 id）构成，切勿拼入请求参数。
+:::
+
+### erupt-upms：按角色配置的 RolePower SPI
+
+引入 erupt-upms 时已内置 `UpmsFieldPowerHandler` 与 `UpmsRowPowerHandler`，它们把用户各角色的规则合并后交给上面两个扩展点。规则从哪里来由 SPI `xyz.erupt.upms.spi.RolePower` 决定，upms 自己不保存任何规则——**没有 `RolePower` Bean 时所有字段开放，行范围保持模型类本身给出的范围**（`LookerSelf` / `LookerOrg` / `LookerPostLevel`）。
+
+```java
+public interface RolePower {
+
+    // 该角色受限的字段：模型 → 字段 → 场景 → 访问级别；未出现的即开放
+    default Map<String, Map<String, Map<Scene, Access>>> fields(EntityManager em, EruptRole role) {
+        return Map.of();
+    }
+
+    // 该角色在该模型上的行规则；null 表示沿用模型类本身的范围
+    default Row row(EntityManager em, EruptRole role, String erupt) {
+        return null;
+    }
+
+    // owner：模型中表示"这行属于谁"的字段，须是指向用户或组织的单值引用
+    // where：范围之外还要满足的 HQL 条件（以模型名为别名），null 表示不再收窄
+    record Row(Scope scope, String owner, Collection<Long> orgs, String where) { }
+
+}
+```
+
+| 行范围 `Scope` | 可见的行 |
+| --- | --- |
+| `SELF` | 本人的 |
+| `SELF_AND_SUBORDINATE` | 本人的，以及同组织中岗位权重更低的用户的 |
+| `ORG` | 本组织的 |
+| `ORG_AND_SUB` | 本组织及下级组织的 |
+| `ORG_AND_MANAGED` | `ORG_AND_SUB`，再加上本人负责或分管的组织及其下级 |
+| `CUSTOM_ORG` | 规则中 `orgs` 指定的组织 |
+| `ALL` | 全部 |
+
+`where` 用于在范围之内再按字段收窄：规则可见的是范围内**同时满足** `where` 的行；`scope` 为 `ALL` 时只按 `where` 过滤，此时 `owner` 可以为空。`where` 会拼进查询，必须由 Bean 自己生成，**不能**来自用户输入的文本（erupt-iam 的[字段条件](/zh/modules/pro/erupt-iam/#字段条件)把值存成独立的行，查询时按位置读取）。
+
+多角色的合并规则由 upms 负责：
+
+- 只有**持有该模型菜单**的启用角色对该模型有发言权；没有任何角色持有菜单的模型（如子表）则由全部启用角色决定
+- 字段：逐场景取各角色中**最宽松**的级别，某场景只有在每个角色都限制时才受限
+- 行：各角色可见范围取**并集**
+- 管理员（`isAdmin`）不受任何字段或行规则限制
+- 规则每次请求重新读取，修改后对已登录用户立即生效
+
+:::info 开箱即用的配置界面
+商业模块 [erupt-iam](/zh/modules/pro/erupt-iam/#模型配置-model-config) 提供了 `RolePower` 的实现，以「字段权限」「数据权限」两个菜单按角色、按模型在界面上配置这些规则。
+:::

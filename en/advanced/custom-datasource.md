@@ -31,6 +31,9 @@ public interface IEruptDataService {
     /** Retrieve a single record by primary key ID (used for edit pre-population) */
     Object findDataById(EruptModel eruptModel, Object id);
 
+    /** Several records by primary key, in the order of ids, missing ones left out; one findDataById per key by default (2.5.0+) */
+    default List<Object> findDataByIds(EruptModel eruptModel, Collection<?> ids) { ... }
+
     /** Query paginated data (used for list display) */
     Page queryList(EruptModel eruptModel, Page page, EruptQuery eruptQuery);
 
@@ -69,6 +72,18 @@ public interface IEruptDataService {
 ::: warning Always handle conditionStrings
 `getConditionStrings()` carries the conditions contributed by `@Filter`, `@Link` drill-down, `@LinkTree` tree linkage, and `DataProxy.beforeFetch()`. If your implementation only handles `getConditions()` and ignores `getConditionStrings()`, drill-down and `@Filter` will silently stop working.
 :::
+
+#### findDataByIds: batch read <Badge type="tip" text="v2.5.0+" /> {#find-data-by-ids}
+
+`POST /erupt-api/data/batch/{erupt}` (what the sheet view reads its visible rows with, see [Batch Read by Primary Key](/en/advanced/rest-api#batch-read)) calls `findDataByIds`. The default implementation calls `findDataById` once per key, so nothing needs to change; when your store can fetch several records at once (`WHERE id IN (...)`, a batch HTTP endpoint), override it to save the round trips:
+
+```java
+@Override
+public List<Object> findDataByIds(EruptModel eruptModel, Collection<?> ids) {
+    // fetch every record in one call, return them in the order of ids, leave missing keys out
+    return myClient.getByIds(ids);
+}
+```
 
 ### 2. Register the Custom Data Source
 

@@ -62,7 +62,7 @@ Since 2.4.0 the limits an edit form declares in its annotations are **enforced o
 
 - Only fields **present in the submitted data** are checked, so a cell edit checks its one field
 - On an edit a value equal to the stored one passes: data saved before a rule tightened (a retired option, a lowered maximum) never blocks editing the rest of that record
-- This layer runs before `DataProxy.validate`; business rules still belong in `validate`
+- This layer runs once the field rules and `DataProxy.validate` have passed; business rules still belong in `validate` (order below)
 
 ```java
 @EruptField(
@@ -71,3 +71,46 @@ Since 2.4.0 the limits an edit form declares in its annotations are **enforced o
 )
 private Integer discount; // an API call submitting 120 is refused too
 ```
+
+## Every Refused Field at Once <Badge type="tip" text="v2.5.0+" /> {#field-errors}
+
+Since 2.5.0 a refused save **lists every field it refused in one answer**. The edit form marks each of them in the error colour with the message under it and brings the first on screen (opening its step or group); the toast still shows the first message, with `(+N)` for the rest. A mark goes away once the field's value changes.
+
+### Response shape: R.errors
+
+```json
+{
+  "success": false,
+  "message": "Price is required",
+  "errors": [
+    { "field": "price", "message": "Price is required" },
+    { "field": "address.city", "message": "City is required" }
+  ]
+}
+```
+
+- `errors` holds one entry per field, in form order; `message` still carries the first, so a caller reading only `message` is unchanged; `errors` is left out of the JSON when there are none
+- `field` is the field name; an inner field of a `COMBINE` is a dotted path (`address.city`); a `MULTI_FORM` / `TAB_TABLE_ADD` is named once, by itself, with its first refused row in the message; a null `field` means the message is about the whole record
+
+### Order of the checks
+
+1. **Field rules**: required, regex, number, length, XSS and the rules of nested forms — every refused field reported at once (an XSS hit stops at once)
+2. **`DataProxy.validate`**: runs only once every field passed (a cross-field rule reads the others) and reports one error
+3. **Declared limits** (`EruptValueValidator`, above): again every refused field at once
+
+A form with errors of both kind 1 and kind 3 shows the latter once the former are fixed.
+
+### Naming the field from validate: EruptFieldException
+
+Throw `EruptFieldException` from `DataProxy#validate` and the error lands on that field instead of only in a toast:
+
+```java
+@Override
+public void validate(Product model) {
+    if (model.getPrice().compareTo(model.getCost()) < 0) {
+        throw EruptFieldException.of(Product::getPrice, "The price must be above the cost");
+    }
+}
+```
+
+`EruptFieldException` (`xyz.erupt.core.exception`) extends `EruptException`; `new EruptFieldException("address.city", "...")` takes a path directly. A plain `EruptException` / `EruptApiErrorTip` behaves as before.

@@ -168,6 +168,8 @@ A request without a pick gets the defaults; a required field still empty throws 
 
 ## Page Behaviour
 
+![Header scope picker](/annotation/erupt-scope-picker.png)
+
 - The **header picker** shows only on the pages (table, tree, form) of models that declare the scope, never elsewhere; a model declaring several scopes gets one picker each
 - Clicking the picker opens the scope's form, rendered from the scope class itself; after **Switch**, every open tab of the current window is rebuilt and lists show the new range at once
 - While a required scope has no pick, the model page does not open and sends no request: the user is taken to a dedicated page, `/build/scope/:scope`, and returned to the original page after the pick. The address bar keeps the page's URL, so a refresh asks again

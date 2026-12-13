@@ -111,10 +111,10 @@ select * from xxx where id = 1
 
 配置规则：
 
-SQL 随意写，行变量值取：冒号 + 列名的形式，如果钻取列不希望被页面显示参照上图将 id 列隐藏即可
+SQL 随意写，行变量值取：冒号 + 列名的形式（如下例点击 city 列时 `:city` 取该行的城市），如果钻取用的列（如 id）不希望在页面显示，在列配置中把它设为隐藏即可
 
 ```sql
-select * from e_upms_menu where id = :id
+select name as store, category, revenue from t_vis_store where city = :city
 ```
 
 效果展示

@@ -44,13 +44,27 @@
 
 | 分组 | 排序区间 | 内置模块示例 |
 | --- | --- | --- |
-| 平台 `PLATFORM` | 0 ~ 20 | 首页 0、系统管理 10 |
+| 平台 `PLATFORM` | 0 ~ 20 | 首页 0、系统管理 10、集成与开放 12、审计与日志 14 |
 | 业务 `BUSINESS` | 30 ~ 80 | 报表 30、消息通知 60、打印 70 |
 | AI `AI` | 100 ~ 150 | AI 管理 100、知识库 120、AI 员工 130、AI 决策 140、AI Dev 150 |
 | 开发工具 `DEV_TOOLS` | 200 ~ 240 | 模型图谱 230、配置中心 240 |
 | 运维 `OPS` | 300 ~ 340 | 系统监控 300、任务调度 310、远程桌面 330、微节点管理 340 |
 
 需要紧跟某个兄弟菜单放置时，用 `MetaMenu.after(code)` 代替硬编码排序值，见[插件开发](/zh/advanced/plugin#metamenu-after)。
+
+### 系统管理、集成与开放、审计与日志 <Badge type="tip" text="v2.5.0+" />
+
+2.5.0 起原来的「系统管理」拆成三个根菜单，各模块的管理页面按用途挂到其中之一，而不是各自新增根菜单：
+
+| 根菜单 | 编码 | 排序 | 内容 | 声明方法 |
+| --- | --- | --- | --- | --- |
+| 系统管理 | `$manager` | 10 | 人员、权限与平台本身：菜单、角色、组织、岗位、用户、字典、[站点设置](/zh/modules/erupt-upms/site-setting)、模块中心 | `EruptUpmsAutoConfiguration.managerMenu()` |
+| 集成与开放 | `$integration` | 12 | erupt 与外部的连接：Open API、[单点登录](/zh/modules/erupt-sso)、[Webhook](/zh/modules/erupt-webhook)、[分享链接](/zh/modules/erupt-share) | `EruptUpmsAutoConfiguration.integrationMenu()` |
+| 审计与日志 | `$audit` | 14 | 谁在线、发生过什么：在线用户、登录日志、操作日志、[记录版本](/zh/modules/erupt-revision)、[评论记录](/zh/modules/erupt-comment)、[反馈](/zh/modules/erupt-feedback)、系统日志 | `EruptUpmsAutoConfiguration.auditMenu()` |
+
+自己的模块如果只是一个管理类页面，在 `initMenus()` 里用上面三个方法取得根菜单再挂下级即可（三者是多个模块共同声明的共享菜单，请务必通过方法创建，保证编码一致）。
+
+升级后页面会按[模块菜单的自动维护](#模块菜单的自动维护)移动到新的根菜单下，**已有角色不需要重新授权**：角色与租户功能包按菜单 id 授权，而侧栏从根菜单往下构建，因此加载用户菜单时会自动补上已授权菜单之上的**纯目录**（没有类型、没有值的菜单）。目录本身不打开任何页面，补上它不会授予额外权限；被禁用的目录会截断这一过程，用来有意隐藏整个分支。
 
 ## 模块中心
 
@@ -73,6 +87,8 @@
 | 表格 | Erupt 类名（不区分大小写） | 表格视图展示 |
 | 树 | Erupt 类名（不区分大小写） | 树视图展示 |
 | 表单 | Erupt 类名（不区分大小写） | 直接以表单视图打开 |
+| 编辑表视图 | Erupt 类名（不区分大小写） | 以可编辑的多维表格打开，逐格保存（2.5.0+）。与表格一样自动生成功能按钮；内置的字典与字典项菜单即为此类型 |
+| 标签页（Tab Page） | 不填 | 由下级菜单组成的标签页页面，见[标签页菜单](#标签页菜单-tabs)（2.5.0+） |
 | 链接 | 互联网地址 | 在菜单容器（iframe）中打开 |
 | 微前端链接 | 互联网地址 | 在微前端容器中打开（2.2.0+），适用于目标站点用 `X-Frame-Options` / `frame-ancestors` 拒绝被 iframe 嵌入、但允许跨域读取的场景 |
 | 新页签 | 互联网地址 | 在新 Tab 页中打开 |
@@ -83,6 +99,41 @@
 | 接口名称 | 接口名 | 接口权限字符串，配合 `@EruptMenuAuth` 使用 |
 | 报表 | 报表编码 | 需引入 erupt-report 模块 |
 | 模板 | 模板文件名（在 tpl 目录下） | 需引入 erupt-tpl 模块 |
+
+表格、编辑表视图、树、表单类型的类型值可以带参数，见[菜单值参数](#菜单值参数)。
+
+## 标签页菜单 TABS <Badge type="tip" text="v2.5.0+" />
+
+类型为 **标签页**（`tabs`）的菜单把它的**下级菜单**作为一组标签页放在同一个页面里，适合把一组相关的表放在一起，例如「订单」页面下分「订单 / 退款 / 发票」三个标签页。
+
+![标签页菜单](/upms/menu-tabs.png)
+
+- 标签页菜单自身**不需要类型值**，前端按菜单编码打开（路由 `/build/tabs/<编码>`）；当前标签以 `?tab=<下级菜单编码>` 记在地址里，刷新或分享链接时停留在同一个标签。
+- 可以作为标签页的下级菜单类型：**表格、编辑表视图、树、表单、链接**；其他类型的下级菜单只出现在菜单树中，不出现在标签页里。
+- 每个标签页按各自的菜单**单独授权**：用户没有权限的标签不会出现；只有一个标签有权限时，直接显示该页面而不显示标签栏；一个都没有时显示空状态。
+- 标签页首次点开时才加载，切换后保留原状态。
+- 侧栏中标签页菜单是一个菜单项，下级菜单不再展开在它下面；在菜单搜索中选中某个下级菜单时，会打开标签页页面并定位到对应标签。
+
+在代码里声明：
+
+```java
+MetaMenu orders = MetaMenu.createSimpleMenu("order-center", "订单中心", null, null, 30, MenuTypeEnum.TABS.getCode());
+menus.add(orders);
+menus.add(MetaMenu.createEruptClassMenu(Order.class, orders, 10));
+menus.add(MetaMenu.createEruptClassMenu(Refund.class, orders, 20));
+menus.add(MetaMenu.createSimpleMenu("order-board", "订单看板", "Order?vis=board", orders, 30, MenuTypeEnum.TABLE.getCode()));
+```
+
+## 菜单值参数 <Badge type="tip" text="v2.5.0+" />
+
+表格、编辑表视图、树、表单菜单的类型值可以在 Erupt 类名后带 `?` 参数，`?` 之前的部分才是模型名，权限、功能按钮与模型解析都只看这一部分。目前前端识别的参数是 `vis`：按 `@Vis` 的 `code` 指定打开时的视图。
+
+| 类型值 | 效果 |
+| --- | --- |
+| `Order` | 打开 Order，视图为用户上次选择的视图 |
+| `Order?vis=board` | 打开 Order，并切换到 `code = "board"` 的视图 |
+
+同一个模型因此可以挂多个菜单，例如「订单列表」与「订单看板」，或在标签页菜单里各占一个标签。第一个菜单下的功能按钮编码为 `Order@ADD` 这样的形式；之后同一模型的菜单生成的功能按钮使用 `<菜单编码>@ADD` 作为编码、但**菜单值相同**，因此授予其中任意一个菜单下的「新增」，效果都是允许对 Order 新增。
 
 ## 链接 vs 微前端链接
 

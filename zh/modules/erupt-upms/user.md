@@ -55,7 +55,7 @@ flowchart LR
 
 **恢复码**：单次使用，服务端以 SHA-256 哈希存储；用完可在双因素认证对话框中重新生成（需当前验证码）。解除绑定需同时提供密码与当前验证码。
 
-**管理员操作**：用户丢失验证器时，管理员在用户列表使用行操作**重置 MFA**（仅对已开启 MFA 的用户可用）清除绑定，用户下次登录只需密码，之后可重新绑定。密钥不会向管理员展示，只会被销毁。
+**管理员操作**：用户丢失验证器时，管理员在用户列表使用行操作**重置 MFA**（仅对已开启 MFA 的用户可用）清除绑定，用户下次登录只需密码，之后可重新绑定。密钥不会向管理员展示，只会被销毁。2.5.0 起该操作需要单独授权，见[重置密码与重置 MFA 的权限](#重置密码与重置-mfa-的权限)。
 
 :::info
 MFA 检查位于所有登录分支的汇合处，因此自定义 `LoginProxy` 的登录同样需要第二因素；接口细节见[登录与认证](/zh/advanced/auth#登录接口)。
@@ -76,6 +76,50 @@ erupt:
 
 验证码填错与密码填错同样计数；锁屏解锁时的密码校验也走这条链路。
 
+## 登录策略 LoginPolicy <Badge type="tip" text="v2.5.0+" />
+
+`xyz.erupt.upms.spi.LoginPolicy` 是账号生命周期中几个安全敏感时刻的扩展点。与 `LoginProxy`（整个应用只有一个，由 `@EruptLogin` 指定）不同，**所有实现了 `LoginPolicy` 的 Spring Bean 都会按 `@Order` 依次询问**，第一个返回非 `null` 拒绝信息的生效：登录被拒绝，或新密码被驳回。
+
+```java
+public interface LoginPolicy {
+
+    // 是否允许发起登录。在内置登录锁定之后、查找账号之前执行；返回拒绝信息（已翻译）或 null 放行
+    default String beforeLogin(String account, HttpServletRequest request) { return null; }
+
+    // 签发 Token 前的最后一道关卡，覆盖密码登录、SSO 委托登录与 MFA ticket 换取 Session 等所有路径；
+    // 可修改 loginModel（如密码过期时标记 resetPwd），或返回拒绝信息
+    default String beforeIssueToken(EruptUser eruptUser, LoginModel loginModel, HttpServletRequest request) { return null; }
+
+    // 新密码是否可接受：用户自行修改、管理员重置、新建用户表单都会经过；返回违规说明或 null 接受
+    default String validateNewPassword(EruptUser eruptUser, String rawPassword) { return null; }
+
+    // 密码变更已应用后调用，处于同一事务中；supersededPassword / supersededSalt 是旧密码的存储值与盐
+    default void afterPasswordChange(EruptUser eruptUser, String supersededPassword, String supersededSalt, String newPassword) { }
+
+}
+```
+
+策略拒绝是一项**裁决而不是凭据错误**：不计入[登录锁定](#登录锁定)的失败次数，也不会触发图形验证码。`beforeLogin` 在登录接口与 [erupt-sso](/zh/modules/erupt-sso) 中都会执行。
+
+一个只允许在工作时间登录的例子：
+
+```java
+@Component
+@Order(100)
+public class OfficeHoursPolicy implements LoginPolicy {
+
+    @Override
+    public String beforeIssueToken(EruptUser user, LoginModel loginModel, HttpServletRequest request) {
+        if (Boolean.TRUE.equals(user.getIsAdmin())) return null;
+        int hour = LocalTime.now().getHour();
+        return hour >= 8 && hour < 20 ? null : "仅允许在 8:00 - 20:00 登录";
+    }
+
+}
+```
+
+内置的 `MaintenanceLoginPolicy` 就是这样实现[站点设置的维护模式](/zh/modules/erupt-upms/site-setting#维护模式)的；商业模块 [erupt-iam](/zh/modules/pro/erupt-iam) 也通过它叠加密码策略、登录风控、会话数限制与强制 MFA，而不改动登录流程本身。
+
 ## 个人资料与锁屏 <Badge type="tip" text="v2.3.0+" />
 
 **个人资料**：右上角头像菜单 → **个人资料**，用户可以修改自己的头像与显示名称，保存后页头即时更新。接口为 `POST /erupt-api/profile`（头像上传走 `/erupt-api/profile/avatar`，登录即可调用，不需要用户管理菜单权限）。头像只接受已上传的路径或 `http(s)` 绝对地址，格式限 jpg / jpeg / png / gif / webp，大小不超过 2 MB。需要审核或拒绝修改时，在 `LoginProxy.beforeUpdateProfile(EruptUser, ProfileBody)` 中抛出异常即可，见[登录与认证](/zh/advanced/auth)。该入口仅平台账号可见，租户会话不显示。
@@ -87,6 +131,76 @@ erupt:
 列表行操作提供**重置密码**，管理员可直接为用户设置新密码。用户自己修改密码的入口在右上角头像菜单，可通过 `erupt-app.reset-pwd` 关闭；开启 `erupt-app.reset-pwd-prompt` 后，仍在使用初始密码的用户每次登录都会被提醒修改。
 
 2.3.0 起，无论是用户自行修改还是管理员重置，密码变更后该账号的**其它所有 Session 都会被注销**，只有发起修改的当前会话继续有效，持有旧密码的人即刻失去访问。
+
+### 重置密码与重置 MFA 的权限 <Badge type="tip" text="v2.5.0+" />
+
+「重置密码」与「重置 MFA」不再随用户管理菜单一并授予，而是各自成为**用户管理**菜单下的一个按钮菜单，像其他权限一样按角色勾选：
+
+| 按钮菜单 | 菜单值 | 控制的行操作 |
+| --- | --- | --- |
+| 重置密码 | `erupt-user-reset-pwd` | 重置密码 |
+| 重置双因素认证 | `erupt-user-reset-mfa` | 重置 MFA |
+
+没有对应按钮的用户在列表中看不到该行操作，直接调用行操作接口也会被拒绝。这样可以把「维护用户资料」与「替别人改密码 / 解绑验证器」这两种风险不同的权限分给不同的人。
+
+:::warning 升级注意
+升级后这两个按钮菜单由[模块菜单的自动维护](/zh/modules/erupt-upms/menu#模块菜单的自动维护)自动创建，但**已有角色不会自动勾选它们**。原来凭用户管理菜单就能重置密码 / MFA 的非超管角色，需要在[角色管理](/zh/modules/erupt-upms/role)中补勾；超级管理员不受影响。
+:::
+
+## 分级管理员 UpmsAdminScope <Badge type="tip" text="v2.5.0+" />
+
+默认情况下，能进入用户管理与角色管理的人可以管理所有用户、分配所有角色（只受[严格角色菜单策略](/zh/modules/erupt-upms/role#严格角色菜单策略)约束）。实现 SPI `xyz.erupt.upms.spi.UpmsAdminScope`，可以把**非超级管理员**的管理范围收窄到部分组织与部分角色，即分级（委派）管理：
+
+```java
+public interface UpmsAdminScope {
+
+    // 该管理员管理哪些组织下的用户；每个组织都要列出，下级组织也要显式列出；null 表示不收窄
+    Set<Long> orgs(EruptUser admin);
+
+    // 该管理员可以分配或收回哪些角色；null 表示不收窄
+    Set<Long> roles(EruptUser admin);
+
+}
+```
+
+例如让组织管理员只管理本组织的用户，并且只能分配编码为 `staff`、`guest` 的角色：
+
+```java
+@Component
+public class OrgAdminScope implements UpmsAdminScope {
+
+    @Resource
+    private EruptDao eruptDao;
+
+    @Override
+    public Set<Long> orgs(EruptUser admin) {
+        return null == admin.getEruptOrg() ? Set.of() : Set.of(admin.getEruptOrg().getId());
+    }
+
+    @Override
+    public Set<Long> roles(EruptUser admin) {
+        return eruptDao.lambdaQuery(EruptRole.class).in(EruptRole::getCode, List.of("staff", "guest"))
+                .list().stream().map(EruptRole::getId).collect(Collectors.toSet());
+    }
+
+}
+```
+
+收窄后 upms 在以下位置强制执行：
+
+| 位置 | 约束 |
+| --- | --- |
+| 用户列表 | 只列出所属组织在范围内的用户 |
+| 用户表单 | 组织选择器只提供范围内的组织；新建或修改后的用户必须落在范围内，范围内的用户也不能被移出去；删除只限范围内的用户 |
+| 用户的角色 | 只能授予或收回可分配的角色；范围外的已有角色不显示，保存时原样保留；**不能修改自己的角色** |
+| 角色列表 | 只列出可分配的角色 |
+| 角色的成员页签 | 只能为可分配的角色增减成员，且成员必须属于范围内的组织；**不能修改角色的菜单**，避免借自己持有的角色给自己扩权 |
+
+越界的保存会被拒绝，提示「超出你管理的组织范围」「你不能分配或收回这个角色」「不能修改自己的角色」等。
+
+- 超级管理员永远不受限制；没有任何 `UpmsAdminScope` Bean，或 Bean 返回 `null` 时，行为与以前相同。
+- 注册了多个 Bean 时，范围取**交集**。
+- 没有设置组织的用户，对被收窄的管理员来说属于范围外。
 
 ## 实践建议
 

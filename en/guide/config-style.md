@@ -50,6 +50,9 @@ Every appearance state is a class on `<html>`, so `app.css` can style them apart
 | `liquid-glass` | Liquid Glass skin |
 | `workspace` | Workspace skin |
 | `classic` | Classic skin |
+| `terminal` | Terminal skin (dark only, so `dark` is on as well) |
+| `polaris` | Polaris skin <Badge type="tip" text="v2.5.0+" /> |
+| `neon` | Neon skin (dark only, so `dark` is on as well) <Badge type="tip" text="v2.5.0+" /> |
 | (no skin class) | Default skin |
 
 ```css

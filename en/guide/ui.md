@@ -12,11 +12,11 @@ The ⚙️ button in the top-right opens the **Page config** drawer; every chang
 
 | Setting | What it does |
 | --- | --- |
-| Theme color | 18 presets plus a color picker, and a reset back to the default `rgb(22, 119, 255)`. Brutalist and Terminal bring palettes of their own (pastels / phosphors), each remembered separately, and switching skins swaps the palette in <Badge type="tip" text="v2.4.0+" /> |
-| Header color | Follow the theme / follow the theme color / a preset / a custom color; the Brutalist and Terminal skins own their top bar, so the picker is not offered there |
-| Color scheme | Light / Dark / System (System follows the OS live) |
+| Theme color | 18 presets plus a color picker, and a reset back to the default `rgb(22, 119, 255)`. Brutalist and Terminal bring palettes of their own (pastels / phosphors), each remembered separately, and switching skins swaps the palette in <Badge type="tip" text="v2.4.0+" />; Polaris (ink) and Neon (neon) likewise keep palettes and storage slots of their own <Badge type="tip" text="v2.5.0+" /> |
+| Header color | Follow the theme / follow the theme color / a preset / a custom color; the Brutalist, Terminal and Neon skins own their top bar, so the picker is not offered there |
+| Color scheme | Light / Dark / System (System follows the OS live). Neon and Terminal exist only in the dark: while one is on the page stays dark and the settings drawer, header, login page and lock screen hide the light / dark switch; the saved choice is left alone and returns with any other skin <Badge type="tip" text="v2.5.0+" /> |
 | Compact mode | Tightens spacing to fit more on screen; combines with dark |
-| Skin | Default / Classic / Workspace / Material / Liquid Glass / Brutalist / Terminal — mutually exclusive; since 2.3.0 the picker is a tile grid with a miniature of each shell <Badge type="tip" text="v2.3.0+" /> |
+| Skin | Default / Classic / Workspace / Polaris / Neon / Liquid Glass / Brutalist / Terminal — mutually exclusive; since 2.3.0 the picker is a tile grid with a miniature of each shell <Badge type="tip" text="v2.3.0+" /> |
 | Navigation color | Workspace skin only: 32 light / dark frame presets <Badge type="tip" text="v2.3.0+" /> |
 
 Besides the default skin, two arrived earlier:
@@ -29,10 +29,9 @@ Two skins are new in 2.3.0 <Badge type="tip" text="v2.3.0+" />:
 - **Workspace**: a Slack / Feishu / DingTalk style shell — header and sidebar share one brand-tinted frame and the content floats on it as a rounded card. The frame comes in 32 light / dark presets (a light frame flips the navigation text to ink); the site default is `theme.workspaceFrame`, and when unset the frame is derived from the primary color. The login page wears the same frame under this skin
 - **Classic**: the Ant Design Pro shell — navy sidebar beside a white header; in the top-menu modes the navy moves into the header
 
-Two more arrive in 2.4.0 <Badge type="tip" text="v2.4.0+" />:
+New in 2.4.0 <Badge type="tip" text="v2.4.0+" />:
 
-- **Material**: the Material 3 / Google Workspace (Gmail) shell — header, menu column and gutter form one brand-tinted "surface container", and the page is a bright rounded sheet set into it with no borders or seams; menu rows are pills, and every tone is mixed from the runtime primary color, so picking another theme color re-tints the whole shell
-- **Terminal**: a phosphor console — black canvas, monospace type, square corners, no shadows, surfaces divided by dashed rules. The whole shell uses one color, the theme color, and the skin brings its own CRT phosphor palette (P1 green by default, plus amber, cyan, magenta, white and more) kept in a storage slot of its own so it never leaks into the other skins. The light variant is a paper teletype: a warm paper canvas with the same phosphor darkened to ink; the header color picker is hidden under this skin
+- **Terminal**: a phosphor console — black canvas, monospace type, square corners, no shadows, surfaces divided by dashed rules. The whole shell uses one color, the theme color, and the skin brings its own CRT phosphor palette (P1 green by default, plus amber, cyan, magenta, white and more) kept in a storage slot of its own so it never leaks into the other skins; the header color picker is hidden under this skin. As of 2.5.0 Terminal exists only in the dark; there is no light variant any more <Badge type="tip" text="v2.5.0+" />
 
 The skins:
 
@@ -44,11 +43,24 @@ The skins:
 | --- | --- |
 | ![Brutalist skin](/ui/skin-brutalist.png) | ![Liquid Glass skin](/ui/skin-liquid-glass.png) |
 
-Terminal (dark mode):
+Terminal:
 
 ![Terminal skin](/ui/skin-terminal.png)
 
 `theme.customizable: false` in `app.js` <Badge type="tip" text="v2.3.0+" /> hides the branding controls — theme color, header color, skin, navigation color and menu mode — in the settings drawer, the sidebar, the login page and the home page alike, purges choices users saved earlier and forces the configured menu mode, so everyone sees one appearance. Light / dark and compact are personal comfort settings and stay switchable.
+
+### Skins Added and Removed <Badge type="tip" text="v2.5.0+" />
+
+Two new skins:
+
+- **Polaris**: the Shopify admin shell — a near-black bar whose color shows through the rounded top corners of a gray menu column and the page; a white chip marks the current menu row, the primary button is beveled ink, and 8px controls sit on 12px surfaces. It keeps a theme color slot of its own, ink `#303030` by default, with ink plus the regular presets as its palette; the login page is restyled too
+- **Neon**: a sci-fi console — deep-space chrome with a nebula, glass panels, a neon glow on the current menu row and on focus. Dark only; it brings its own neon palette (electric violet `#7c5cff` by default, plus electric blue, cyan, teal, hot pink, amber, purple and indigo), remembered separately; its header is part of the skin, so no header color is offered
+
+| Polaris | Neon |
+| --- | --- |
+| ![Polaris skin](/ui/skin-polaris.png) | ![Neon skin](/ui/skin-neon.png) |
+
+The **Material** skin (added in 2.4.0) is removed. A browser that had chosen it falls back to the default skin, and so does a site whose `app.js` still says `theme.skin: "material"` — change it to another skin value.
 
 ### Navigation
 
@@ -66,7 +78,7 @@ Terminal (dark mode):
 | Setting | What it does |
 | --- | --- |
 | Table bordered | Whether cell borders are drawn |
-| Table density | Compact / Middle / Large |
+| Table density | Compact / Middle / Large; as of 2.5.0 also switched from the table toolbar, see [Row height and density](#row-height-and-density) |
 | Detail panel style | Centered dialog / Side panel / Fullscreen — see [Form Panel](#form-panel); replaces the former "Drawer for Details" switch <Badge type="tip" text="v2.3.0+" /> |
 | Click row to view details | When on, clicking a table row opens that record's detail panel; off by default <Badge type="tip" text="v2.3.0+" /> |
 
@@ -114,6 +126,13 @@ The `center` and `cover` layouts, both with a custom `theme.loginBackground` pic
 
 The sidebar footer carries a small toolbar: refresh the menu, **locate current menu** (expands and scrolls to the item you are on), **recently visited** (the same list the home page shows) and an in-place **keyword filter** of the tree <Badge type="tip" text="v2.3.0+" />. Since 2.3.0 the whole tree can no longer be reordered by drag (the menu follows the server order; favorites still drag), and the menu-mode switch has moved into the settings drawer. The search box at the top **searches menus**, showing matches with their full path — press Enter to jump straight there.
 
+### Command Palette <Badge type="tip" text="v2.5.0+" />
+
+The header search is now a command palette: one keyboard-driven list of **menus** (matched by name or route, with their parent path), **open tabs**, **recent visits**, **favorites** and **commands**; `↑` / `↓` to pick, Enter to open.
+
+- A leading `>` lists commands only: refresh, full screen, light / dark (not offered under a dark-only skin), page settings, lock screen (not in a tenant session) and log out
+- Queries that led to a pick are kept as a **search history** (up to 8, in the browser) and shown as tags while the box is empty
+
 ### Menu Section Titles <Badge type="tip" text="v2.4.0+" />
 
 The sidebar titles its sections by **module group**: the root menus are cut into sections in their sort order, a run of root menus from one module group becomes a section, and the section is headed by the group's name — **Business** (reports, workflow, notices, printing, files…), **AI**, **Developer tools**, **Operations**, **Data sources**. Platform modules (users, permissions, security, templates) and the menus you create yourself carry no title; one of yours sorted inside a group's run stays in that section. Sort remains the only order there is: an admin moves a whole section, or a menu into one, by changing sort.
@@ -142,6 +161,7 @@ All of it is saved locally **per model**, so pages never interfere with each oth
 | Action | What it does |
 | --- | --- |
 | Refresh / auto refresh | Refresh manually, or every 10s / 30s / 1min / 5min — the button lights up while it is on |
+| Row height | Three densities — compact / medium / relaxed — remembered per model; a model never set follows "Table density" in the settings drawer, see [Row height and density](#row-height-and-density) <Badge type="tip" text="v2.5.0+" /> |
 | Fullscreen | Expand the table area to the full screen |
 | Query | Show or hide the search area; conditions and operators are remembered per model |
 | Sort | Multi-field sort configuration |
@@ -157,6 +177,31 @@ All of it is saved locally **per model**, so pages never interfere with each oth
 - **Switchable operators**: every search field carries an operator dropdown (equals / like / greater than / between / multi-select …), remembered per model; the server can pin one with [@Search(lockOperator)](/en/annotation/search)
 - **Multiple views**: besides the table, a model can offer a [board](/en/annotation/vis-board), [calendar](/en/annotation/vis-calendar), [card](/en/annotation/vis-card) or [gantt](/en/annotation/vis-gantt) view, switched at the top and remembered per model
 - **Tree-driven filtering**: with [@LinkTree](/en/annotation/link-tree) a tree appears on the left; picking a node filters the table, and the panel can be resized or collapsed
+
+### Page State in the URL <Badge type="tip" text="v2.5.0+" />
+
+What decides the rows on a model page used to live in memory or in the browser's storage, so a shared link or a reload could open something else. The URL now names it, and copying the address hands over exactly what is on screen:
+
+| Parameter | Meaning |
+| --- | --- |
+| `?vis=` | The view on screen (`_table` for the plain table) |
+| `?q=` | The search form: value, range bounds and operator per field |
+| `?node=` | The node picked in the link tree |
+| `?scope=` | The picks of the scopes the model declares |
+
+A scope in a link goes through the same server check as a pick made by hand; one the user may not make is dropped and the URL is brought back in line. Only the routed page owns the URL: a drill-down or a reference dialog leaves it alone. Switching views also drops the rows of the view being left (a board or a calendar holds up to a thousand), so the table no longer lays them all out before its own page arrives.
+
+### Row Height and Density <Badge type="tip" text="v2.5.0+" />
+
+Every row of a table keeps one height. The row-height button in the toolbar offers three densities, and the pick is **remembered per model** in the browser; "Table density" in the settings drawer is the default of every model. The height holds for the table and the [SHEET view](/en/annotation/vis-sheet); cards, boards, matrices and the other views do not follow it:
+
+| Density | Each cell shows |
+| --- | --- |
+| Compact (default) | 1 line of text |
+| Medium | 2 lines of text |
+| Relaxed | 4 lines of text |
+
+A picture is as tall as those lines; what does not fit ends in an ellipsis, and resting the pointer on a cut cell shows all of it in a floating card whose text can be scrolled and selected. A cell that shows all of its text shows no card; a table with `@Layout(tableTruncate = false)` still wraps and keeps all of its text.
 
 ### Cell rendering
 
@@ -198,7 +243,7 @@ Select several rows and a **Batch edit** button appears in the toolbar: pick one
 
 - **Drag sort**: with [@DragSort](/en/annotation/drag-sort) configured, a grip appears at the start of each row — drag to reorder and the new order is saved
 - **Row actions**: view, edit, delete, and any custom [@RowOperation](/en/annotation/row-operation) buttons
-- **Remembered paging**: page size and the active view (table / card / gantt …) are kept per model
+- **Remembered paging**: page size and the active view (table / card / gantt …) are kept per model; as of 2.5.0 the active view is also in the URL as `?vis=`, see [Page state in the URL](#page-state-in-the-url)
 
 ::: details What each model remembers locally
 Stored in the browser's localStorage under the key `erupt.<model name>`:
@@ -271,13 +316,22 @@ In the preview, one-to-many, many-to-many and multi-form fields print as a sub-t
 
 Every drawer in the app now shares one 44px header (the page header's height): title on the left, a small square close button on the right. The AI chat, notice center, Cube drill-down, flow launch, flow diagram, TPL and approval-detail drawers can be resized by dragging their inner edge, and each remembers its last width.
 
+## Sign Back In When the Session Expires <Badge type="tip" text="v2.5.0+" />
+
+When the session expires on a page that is already up (a request answers 401), the user is no longer sent to the login page. The request is held, a small dialog signs the same account back in (password, verify code and MFA included), and the held requests go out again with the new token — forms, open dialogs and loading states stay as they were. A 401 is only returned by the security interceptors before any handler runs, so the replay never repeats a write.
+
+- One dialog however many requests hit the expiry; another tab signing in to the same account closes it and releases the held requests
+- These still go to the login page: a token already dead when the page loads (a refresh), the menu failing to load, a lock screen, tenant sessions and sites with their own login page; after signing in the user returns to the page the refresh was heading for
+- Logging out of an expired session goes to the login page
+- When another tab signs in as someone else, the page stops with a notice that can only reload it, so nothing goes out under the wrong account
+
 ## Lock Screen and Profile <Badge type="tip" text="v2.3.0+" />
 
 The avatar menu in the header gains three entries: **Profile** (change your own avatar and display name; the header updates in place), **Two-factor auth** (enrol a TOTP authenticator) and **Lock screen** (a full-window cover over the running page — tabs stay put, your password unlocks it, and a refresh keeps it locked). Profile and Lock screen are shown for platform accounts only, not for tenant sessions. See [User Management → Profile and Lock Screen](/en/modules/erupt-upms/user#profile-and-lock-screen).
 
 ![Lock screen](/ui/lock-screen.png)
 
-The corner of the lock cover carries a set of **appearance controls** <Badge type="tip" text="v2.4.0+" />: a light / dark toggle, a skin picker and the theme color (preset swatches, a custom color and a reset). They share the saved choices with the settings drawer, so the appearance stays after unlocking; skin and theme color are branding and hide under `theme.customizable: false`, leaving only the light / dark toggle.
+The corner of the lock cover carries a set of **appearance controls** <Badge type="tip" text="v2.4.0+" />: a light / dark toggle, a skin picker and the theme color (preset swatches, a custom color and a reset). They share the saved choices with the settings drawer, so the appearance stays after unlocking; skin and theme color are branding and hide under `theme.customizable: false`, leaving only the light / dark toggle. Under a dark-only skin (Neon, Terminal) the light / dark toggle is hidden too <Badge type="tip" text="v2.5.0+" />.
 
 ## Install as a Desktop App (PWA) <Badge type="tip" text="v2.3.0+" />
 

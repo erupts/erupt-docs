@@ -91,9 +91,7 @@ export default withMermaid(defineConfig({
                     {text: 'Components', link: '/en/field-types/', activeMatch: '/en/field-types/'},
                     {text: 'Advanced', link: '/en/advanced/', activeMatch: '/en/advanced/'},
                     {text: 'Modules', link: '/en/modules/', activeMatch: '/en/modules/'},
-                    {text: 'Topics', link: '/en/topics/', activeMatch: '/en/topics/'},
                     {text: 'API', link: '/en/api/', activeMatch: '/en/api/'},
-                    {text: 'Architecture', link: '/en/guide/architecture'},
                     {text: 'Changelog', link: '/en/guide/changelog'},
                     {
                         text: 'Resources',
@@ -210,6 +208,8 @@ export default withMermaid(defineConfig({
                                         {text: 'TIMELINE View <span class="VPBadge tip">new</span>', link: '/en/annotation/vis-timeline'},
                                         {text: 'MAP View <span class="VPBadge tip">new</span>', link: '/en/annotation/vis-map'},
                                         {text: 'CUBE View <span class="VPBadge tip">new</span>', link: '/en/annotation/vis-cube'},
+                                        {text: 'SHEET View <span class="VPBadge tip">new</span>', link: '/en/annotation/vis-sheet'},
+                                        {text: 'MATRIX View <span class="VPBadge tip">new</span>', link: '/en/annotation/vis-matrix'},
                                         {text: 'Custom View TPL', link: '/en/annotation/vis-tpl'},
                                     ],
                                 },
@@ -367,6 +367,48 @@ export default withMermaid(defineConfig({
                             text: 'Topics',
                             items: [
                                 {text: 'Topics Overview', link: '/en/topics/'},
+                            ],
+                        },
+                        {
+                            text: 'Issue 34 · Views',
+                            items: [
+                                {text: 'A View a User Draws Has No Write Permission of Its Own', link: '/en/topics/saved-view-layout'},
+                            ],
+                        },
+                        {
+                            text: 'Issue 33 · Views',
+                            items: [
+                                {text: 'A Table You Can Fill In Added One Read Endpoint', link: '/en/topics/sheet-view-no-new-write'},
+                            ],
+                        },
+                        {
+                            text: 'Issue 32 · AI',
+                            items: [
+                                {text: 'A Tool Has No Permission of Its Own', link: '/en/topics/ai-tool-borrowed-permission'},
+                            ],
+                        },
+                        {
+                            text: 'Issue 31 · UPMS',
+                            items: [
+                                {text: 'Blank Is a Value Too', link: '/en/topics/site-settings-overlay'},
+                            ],
+                        },
+                        {
+                            text: 'Issue 30 · AI',
+                            items: [
+                                {text: 'The Scope Is Not a Tool Parameter', link: '/en/topics/ai-tool-request-context'},
+                            ],
+                        },
+                        {
+                            text: 'Issue 29 · Flow',
+                            items: [
+                                {text: 'Approval Is Not a Status Column', link: '/en/topics/modify-gate-approval'},
+                            ],
+                        },
+                        {
+                            text: 'Issue 28 · Cloud',
+                            items: [
+                                {text: 'Don\'t Write Validation Eight Times', link: '/en/topics/thin-node-protocol-v2'},
                             ],
                         },
                         {
@@ -596,6 +638,7 @@ export default withMermaid(defineConfig({
                                         {text: 'Organizations & Posts', link: '/en/modules/erupt-upms/org-post'},
                                         {text: 'User Management', link: '/en/modules/erupt-upms/user'},
                                         {text: 'Data Dictionary', link: '/en/modules/erupt-upms/dict'},
+                                        {text: 'Site Settings <span class="VPBadge tip">new</span>', link: '/en/modules/erupt-upms/site-setting'},
                                         {text: 'Open API', link: '/en/modules/erupt-upms/open-api'},
                                         {text: 'Online Users', link: '/en/modules/erupt-upms/online'},
                                         {text: 'Login & Operation Logs', link: '/en/modules/erupt-upms/log'},
@@ -630,6 +673,7 @@ export default withMermaid(defineConfig({
                                 {text: 'Erupt Config', link: '/en/modules/erupt-config'},
                                 {text: 'Erupt Revision', link: '/en/modules/erupt-revision'},
                                 {text: 'Erupt File Center', link: '/en/modules/erupt-file-center'},
+                                {text: 'Erupt Feedback <span class="VPBadge tip">new</span>', link: '/en/modules/erupt-feedback'},
                                 {text: 'Erupt Websocket', link: '/en/modules/erupt-websocket'},
                                 {text: 'Erupt Generator', link: '/en/modules/erupt-generator'},
                                 {text: 'Erupt Job', link: '/en/modules/erupt-job'},
@@ -727,6 +771,7 @@ export default withMermaid(defineConfig({
                                         {text: 'Cloud Node Mode', link: '/en/modules/pro/erupt-cube/cloud'},
                                     ],
                                 },
+                                {text: 'Erupt IAM Identity & Access <span class="VPBadge tip">new</span>', link: '/en/modules/pro/erupt-iam/'},
                             ],
                         },
                         {
@@ -938,6 +983,8 @@ export default withMermaid(defineConfig({
                                         {text: '时间线视图 TIMELINE <span class="VPBadge tip">new</span>', link: '/zh/annotation/vis-timeline'},
                                         {text: '地图视图 MAP <span class="VPBadge tip">new</span>', link: '/zh/annotation/vis-map'},
                                         {text: '指标图表视图 CUBE <span class="VPBadge tip">new</span>', link: '/zh/annotation/vis-cube'},
+                                        {text: '表格视图 SHEET <span class="VPBadge tip">new</span>', link: '/zh/annotation/vis-sheet'},
+                                        {text: '矩阵视图 MATRIX <span class="VPBadge tip">new</span>', link: '/zh/annotation/vis-matrix'},
                                         {text: '自定义视图 TPL', link: '/zh/annotation/vis-tpl'},
                                     ],
                                 },
@@ -1095,6 +1142,48 @@ export default withMermaid(defineConfig({
                             text: '专题',
                             items: [
                                 {text: '专题总览', link: '/zh/topics/'},
+                            ],
+                        },
+                        {
+                            text: '第 34 期 · Views',
+                            items: [
+                                {text: '用户画的视图，没有自己的写权限', link: '/zh/topics/saved-view-layout'},
+                            ],
+                        },
+                        {
+                            text: '第 33 期 · Views',
+                            items: [
+                                {text: '一张能填的表，只多了一个读接口', link: '/zh/topics/sheet-view-no-new-write'},
+                            ],
+                        },
+                        {
+                            text: '第 32 期 · AI',
+                            items: [
+                                {text: '工具没有自己的权限', link: '/zh/topics/ai-tool-borrowed-permission'},
+                            ],
+                        },
+                        {
+                            text: '第 31 期 · UPMS',
+                            items: [
+                                {text: '空着也是一个值', link: '/zh/topics/site-settings-overlay'},
+                            ],
+                        },
+                        {
+                            text: '第 30 期 · AI',
+                            items: [
+                                {text: '范围不是工具的参数', link: '/zh/topics/ai-tool-request-context'},
+                            ],
+                        },
+                        {
+                            text: '第 29 期 · Flow',
+                            items: [
+                                {text: '审批不是一个状态字段', link: '/zh/topics/modify-gate-approval'},
+                            ],
+                        },
+                        {
+                            text: '第 28 期 · Cloud',
+                            items: [
+                                {text: '校验不该写八遍', link: '/zh/topics/thin-node-protocol-v2'},
                             ],
                         },
                         {
@@ -1324,6 +1413,7 @@ export default withMermaid(defineConfig({
                                         {text: '组织与岗位', link: '/zh/modules/erupt-upms/org-post'},
                                         {text: '用户管理', link: '/zh/modules/erupt-upms/user'},
                                         {text: '字典管理', link: '/zh/modules/erupt-upms/dict'},
+                                        {text: '站点设置 <span class="VPBadge tip">new</span>', link: '/zh/modules/erupt-upms/site-setting'},
                                         {text: 'Open API', link: '/zh/modules/erupt-upms/open-api'},
                                         {text: '在线用户', link: '/zh/modules/erupt-upms/online'},
                                         {text: '登录日志与操作日志', link: '/zh/modules/erupt-upms/log'},
@@ -1358,6 +1448,7 @@ export default withMermaid(defineConfig({
                                 {text: 'Erupt Config 运行时配置', link: '/zh/modules/erupt-config'},
                                 {text: 'Erupt Revision 记录历史', link: '/zh/modules/erupt-revision'},
                                 {text: 'Erupt File Center 文件中心', link: '/zh/modules/erupt-file-center'},
+                                {text: 'Erupt Feedback 页面反馈 <span class="VPBadge tip">new</span>', link: '/zh/modules/erupt-feedback'},
                                 {text: 'Erupt Websocket 实时交互', link: '/zh/modules/erupt-websocket'},
                                 {text: 'Erupt Generator 代码生成', link: '/zh/modules/erupt-generator'},
                                 {text: 'Erupt Job 定时任务', link: '/zh/modules/erupt-job'},
@@ -1455,6 +1546,7 @@ export default withMermaid(defineConfig({
                                         {text: '云端节点模式', link: '/zh/modules/pro/erupt-cube/cloud'},
                                     ],
                                 },
+                                {text: 'Erupt IAM 身份与访问 <span class="VPBadge tip">new</span>', link: '/zh/modules/pro/erupt-iam/'},
                             ],
                         },
                         {

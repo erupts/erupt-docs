@@ -12,6 +12,8 @@ A role bundles a set of menus into a job duty. A user may hold several roles and
 | Menu Permission | Tree selection. Under a table menu you can keep ticking its add / edit / delete / export **function buttons** for button-level control |
 | Contain User | Reverse view of who holds the role |
 
+![Edit role](/upms/role-edit.png)
+
 ## Button-Level Permissions
 
 Under every Erupt class menu, Menu Management generates function button child menus. If a role ticks "Orders" but not its "Delete" child, the user sees no delete button and a direct API call is rejected with 403. Frontend and backend check the same menu values, so there is no gap where a button is hidden but the API still works.

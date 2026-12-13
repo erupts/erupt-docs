@@ -14,7 +14,7 @@ erupt-websocket provides WebSocket real-time communication capabilities for use 
 
 ## Real-Time Notification Demo
 
-When combined with erupt-notice, erupt-websocket enables real-time in-app message push:
+When combined with erupt-notice, erupt-websocket enables real-time in-app message push; a message the server pushes pops up at once:
 
 <img src="/websocket/demo.gif" width="900">
 

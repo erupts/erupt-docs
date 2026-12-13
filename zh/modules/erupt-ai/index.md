@@ -51,6 +51,8 @@ erupt:
     message-delay: 30
     # 单轮对话中连续工具调用的最大次数，超出后 ReAct 循环终止，防止工具调用失控
     max-sequential-tools-invocations: 30
+    # 新会话按第一条消息自动生成简短标题（v2.5.0+，默认 true）
+    auto-title: true
 ```
 
 3. 启动后会自动注册 **AI Manager** 菜单组：大模型（LLM）、向量模型（Embedding Model）、连接器（MCP）、外部智能体（A2A）、专家（Expert）、AI 设定（AI Role）、AI 对话（AI Chat）；引入 [erupt-ai-claw](/zh/modules/erupt-ai-claw/) 后还会多出「技能」：

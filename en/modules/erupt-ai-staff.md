@@ -29,6 +29,8 @@ erupt-ai-staff is the digital-staff extension of erupt-ai. More than a chat assi
 | **Duty** | Responsibilities and persona in Markdown, appended to the system prompt on every run |
 | **Status** | On Duty / Off Duty |
 
+![New AI staff](/ai/staff-edit.png)
+
 A staff member's capability boundary is entirely determined by the role permissions of its bound account — naturally reusing erupt's permission system and safe for production use.
 
 ## Staff Tasks

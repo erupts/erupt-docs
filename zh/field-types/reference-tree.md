@@ -173,7 +173,7 @@ public class RegionLink extends BaseModel {
 
 ### 效果演示
 
-![省市区联动演示](/region/linkage-demo.gif)
+![省市联动演示：清空省份后市随之清空，换省后市只列出该省的选项](/region/linkage-demo.gif)
 
 ### 省市区数据库 SQL
 

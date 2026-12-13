@@ -26,7 +26,7 @@ erupt-webhook 把 erupt 数据管道上的变更推送到外部系统：管理�
 
 ![新增 Webhook 订阅](/webhook/webhook-edit.png)
 
-**系统管理 → Webhook → 新增**，一条记录就是一个订阅：
+**集成与开放 → Webhook → 新增**，一条记录就是一个订阅：
 
 | 字段 | 说明 |
 | --- | --- |
