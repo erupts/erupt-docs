@@ -69,8 +69,8 @@ markdown — always download them first with `curl` and reference via `/module-n
 | AI Modules   | erupt-ai/ (index + subpages), erupt-ai-claw/ (index + subpages), erupt-ai-canvas, erupt-ai-rag, erupt-ai-staff, erupt-ai-decision, erupt-ai-dev, erupt-ai-skill (external link) |
 | Core Modules | erupt-upms/ (index + subpages), erupt-tpl/ (index + subpages), web, designer                                            |
 | Data Connectors | erupt-jpa, erupt-mongodb, erupt-jdbc, erupt-http, erupt-es, erupt-redis, erupt-memory, erupt-file, erupt-k8s, erupt-ldap, erupt-feishu, erupt-notion, erupt-s3/ (index + subpages), erupt-dingtalk, erupt-airtable (artifactIds are `erupt-data-*`) |
-| Tool Modules | terminal, remote, atlas, comment, sso, share, webhook, config, revision, file-center, websocket, generator, job, notice, monitor, magic-api, print, cloud (cloud, cloud-server, cloud-node, cloud-node-lite), erupt-sdk/ (index + one page per language), erupt-report/ (index + subpages) |
-| Commercial Modules | pro/erupt-tenant/ (index + subpages), pro/erupt-flow/ (index + subpages), pro/erupt-cube (+ pro/erupt-cube/ subpages) |
+| Tool Modules | terminal, remote, atlas, comment, sso, share, webhook, config, revision, file-center, feedback, websocket, generator, job, notice, monitor, magic-api, print, cloud (cloud, cloud-server, cloud-node, cloud-node-lite), erupt-sdk/ (index + one page per language), erupt-report/ (index + subpages) |
+| Commercial Modules | pro/erupt-tenant/ (index + subpages), pro/erupt-flow/ (index + subpages), pro/erupt-cube (+ pro/erupt-cube/ subpages), pro/erupt-iam/ (index) |
 | Open-source Apps | apps/* — public apps from https://github.com/erupt-io (erupt-k8s-dashboard, erupt-pm, erupt-talent, erupt-sms, erupt-wechat, erupt-miniapp) |
 | Third-party Modules | third-party/*                                                                                 |
 

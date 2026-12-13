@@ -42,7 +42,7 @@ An item added while a profile is picked in the tree belongs to that profile; a k
 | Field | Description |
 | --- | --- |
 | Key | The name `@Value` reads, such as `app.mail.host` or `feature.beta`; matches `^[A-Za-z][A-Za-z0-9._\-\[\]]*$` |
-| Type | Picks the editor of the value and how it becomes properties, see [Item Types](#item-types) |
+| Type | Picks the editor of the value and how it becomes properties, see [Item Types](#item-types); switching the type swaps the Value control in place (a number box, a switch, a date picker, a color picker, tags, a code editor, an upload...) with a hint on how the type is written |
 | Value | The table draws it by type: a swatch for a color, the icon itself, the picture for an image, a link for an attachment, tags for a list, long text in a box that scrolls |
 | Enabled | Switched off, the item stays in the table but the application no longer reads it: the files' value applies again |
 | Secret | Shown as `••••••` in the table and on the effective values page, and masked in the edit form too; the application still reads the real value. The Password type is always a secret |

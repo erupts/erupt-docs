@@ -4,6 +4,8 @@ Renders an Erupt class as a full-page form without any table view. Designed for 
 
 > **Supported in 2.0.0+**
 
+![Form view](/advanced/form-view.png)
+
 ## How It Works
 
 1. In the menu manager, set the menu type to **Form View** and the value to the Erupt class name.

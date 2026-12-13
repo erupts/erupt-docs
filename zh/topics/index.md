@@ -24,6 +24,104 @@ outline: deep
 
 <div class="topic-list">
 
+<a class="topic-card" href="/topics/saved-view-layout">
+  <div class="topic-card__index">#34</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">Views</div>
+    <h3 class="topic-card__title">用户画的视图，没有自己的写权限</h3>
+    <p class="topic-card__desc">让业务人员自己建看板，常见做法是给视图配一套自己的权限。Erupt 的保存视图反过来：用户布局就是一段 @Vis 的 JSON，VisLayout 只允许它引用表格里有列或搜索项的字段、只允许写回编辑表单可改且不被 @EruptScope 占用的字段，保存时校验一次、每次写入再校验一次；拖动经 EruptVisService 找到 view.&lt;id&gt; 布局，走的还是看板 / 日历 / 甘特原来的三个端点，并补上了 verifyIdPermissions。8 种布局开放、CUBE 与 TPL 不开放，新增权限概念为 0。代价写在明处：尚未随版本发布，第 17 期四笔欠账只还了行权限一笔，看板与日历拖动仍不跑整行校验、不发事件，erupt-cloud 节点模型不能带布局。</p>
+    <div class="topic-card__meta">
+      <span>2026-12-05</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/sheet-view-no-new-write">
+  <div class="topic-card__index">#33</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">Views</div>
+    <h3 class="topic-card__title">一张能填的表，只多了一个读接口</h3>
+    <p class="topic-card__desc">把列表做成能直接填的表，常见做法是给表格配一个批量保存接口。Erupt 的 Vis.Type.SHEET 反过来：每一行就是一张编辑表单，保存走编辑弹窗本来的路由，EruptModifyController 的写路由前后都是 6 个，审批闸与只读模式自动经过；主仓为它改的 Java 是 15 行。唯一新增的是读：POST /data/batch/{erupt} 与 IEruptDataService.findDataByIds，因为格子的初值不能来自被 afterFetch 改写过的列表；6 个数据实现里 4 个用一条 IN 查询覆盖，erupt-cloud 节点靠 NodeCapability.BATCH 声明，没有的逐行回退。代价写在明处：尚未随版本发布，多行保存不是一个事务，sheet 不读 cellEdit，批量读只在 H2 上跑过。</p>
+    <div class="topic-card__meta">
+      <span>2026-12-03</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/ai-tool-borrowed-permission">
+  <div class="topic-card__index">#32</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">AI</div>
+    <h3 class="topic-card__title">工具没有自己的权限</h3>
+    <p class="topic-card__desc">给 AI 加工具，最省事的做法是让工具直接调服务层——那里不查权限，因为查权限的是前面的拦截器。Erupt 这周给 7 个模块加了 15 个工具，新增权限项为 0：EruptUserService 的 requireMenu 与 requireAiModel 让每个工具向调用者要页面路由本来要的那一个，发通知等于在通知日志里点新增；@AiToolbox(platform = true) 把 7 个类 21 个工具留给平台，租户管理员回到自己套餐的菜单之内。代价写在明处：尚未随版本发布，页面没查的工具也不查，确认弹窗交给了模型，platform 的粒度是类。</p>
+    <div class="topic-card__meta">
+      <span>2026-12-02</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/site-settings-overlay">
+  <div class="topic-card__index">#31</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">UPMS</div>
+    <h3 class="topic-card__title">空着也是一个值</h3>
+    <p class="topic-card__desc">后台的「站点设置」通常是一张表：存什么，站点就是什么。Erupt 反过来，站点设置只是一份补丁：EruptSiteSetting 的 42 个设置项存成 EruptSiteSettingStore 里的一个 JSON 文档，只下发填过的键，叠在 app.js 之上；租户的设置再按字段盖在平台之上，3 个平台专属字段由 PlatformOnly 一处声明同时管渲染、存储与覆盖。表单上没有一个 boolean——开关是 on / off / 留空三态。只读模式是 EruptModifyGate 的第二个实现，维护模式挂在 LoginPolicy 上。代价写在明处：尚未随版本发布，补丁清不掉一个值，其他节点滞后 30 秒，只读模式只守三个入口。</p>
+    <div class="topic-card__meta">
+      <span>2026-11-25</span>
+      <span>·</span>
+      <span>9 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/ai-tool-request-context">
+  <div class="topic-card__index">#30</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">AI</div>
+    <h3 class="topic-card__title">范围不是工具的参数</h3>
+    <p class="topic-card__desc">让 AI 查业务数据，「查哪个项目」常被做成工具参数交给模型去填。Erupt 反过来：erupt-ai-claw 的 8 个模型工具没有一个带范围参数，页头的选择随请求进 MetaContext，LlmCore 在每个工具执行前恢复本次对话的上下文，EruptScopeService 照页面请求同样重验；erupt-ai-rag 的 KbScope 是第一个吃到的模块。修复前的表现是拒绝而不是越权。代价写在明处：尚未随版本发布，模型不能自己换范围，删除工具不做行级校验，外部 MCP 工具拿不到范围。</p>
+    <div class="topic-card__meta">
+      <span>2026-11-17</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/modify-gate-approval">
+  <div class="topic-card__index">#29</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">Flow</div>
+    <h3 class="topic-card__title">审批不是一个状态字段</h3>
+    <p class="topic-card__desc">给表格的增删改加审批，常见做法是先写表再加一列审批状态。Erupt 反过来：erupt-core 里 3 个默认方法的 EruptModifyGate 在权限校验之后、写表之前把变更接走，响应是 INFO 而不是 SUCCESS；erupt-flow 的 FlowModifyGate 把它存进流程实例，修改与删除通过后才落表，行在审批期间冻结。导入、单元格编辑等绕过闸的写入由 FlowPostDataProxy 在管线里拒绝，流程自己的落表靠 FlowCommit 放行；通过后以发起人身份、在独立事务里写入。代价写在明处：尚未随版本发布，闸只在三个 HTTP 入口，远程模型不支持。</p>
+    <div class="topic-card__meta">
+      <span>2026-11-15</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
+<a class="topic-card" href="/topics/thin-node-protocol-v2">
+  <div class="topic-card__index">#28</div>
+  <div class="topic-card__body">
+    <div class="topic-card__tag">Cloud</div>
+    <h3 class="topic-card__title">校验不该写八遍</h3>
+    <p class="topic-card__desc">协议升级通常让客户端多做事，erupt-cloud 的节点协议 v2 反过来：节点只声明设置过的属性，只接收已签名、已检查、已归一的调用。NodeBuilds 用注解类型补全并严格回读 build，NodeRequestNormalizer 把每个值转成字段存储的类型、拒绝该是标量处的对象，NodeDrillService 把下钻翻译成普通条件；erupt-sdk 八种语言因此净减 26,562 行。v2 节点遇到老服务端停止注册而不降级。代价写在明处：尚未随版本发布，Java 节点仍是 v1，服务端成为单点。</p>
+    <div class="topic-card__meta">
+      <span>2026-11-11</span>
+      <span>·</span>
+      <span>10 min read</span>
+    </div>
+  </div>
+</a>
+
 <a class="topic-card" href="/topics/module-center-menu-reconcile">
   <div class="topic-card__index">#27</div>
   <div class="topic-card__body">

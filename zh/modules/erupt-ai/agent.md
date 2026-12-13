@@ -26,6 +26,8 @@
 | 描述 | 专家用途说明 |
 | 专家配置 | JSON 格式的运行参数：`temperature`、`top_p`、`strictTools`（严格工具调用）、`thinking`（思考模式，适用于 DeepSeek-R1 等推理模型） |
 
+![新建专家](/ai/expert-edit.png)
+
 ## 动态提示词
 
 提示词写死在配置里往往不够——同一个专家，面对不同租户、不同权限的用户，需要的上下文并不相同。实现 `EruptPromptHandler` 接口即可在每次对话前改写提示词，实现类注册为 Spring Bean 后可在专家配置的下拉框中选择：

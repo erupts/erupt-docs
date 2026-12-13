@@ -129,7 +129,8 @@ private Category topic;                          // 基于 Category.parent 的�
 |------|----------|------|
 | `DataProxy<T>` | `@Erupt(dataProxy)` | `validate`、`before/afterAdd`、`before/afterUpdate`、`before/afterDelete`、`beforeFetch`、`afterFetch`、`addBehavior`、`editBehavior`、`searchCondition` |
 | `OperationHandler<T, Form>` | `@RowOperation(operationHandler)` | `exec(rows, form, params)`；返回的字符串会在浏览器中作为 JavaScript 执行，只能返回你自己编写的代码；`eruptFormValue` 填充表单初值 |
-| `ChoiceFetchHandler` | `@ChoiceType(fetchHandler)` | 动态 CHOICE / MULTI_CHOICE 选项，在构建时解析进 `componentValue` |
+| `ChoiceFetchHandler` | `@ChoiceType(fetchHandler)` | 动态 CHOICE / MULTI_CHOICE 选项，每次打开表单时通过 `invoke` 获取（2.5.0 之前在构建时解析进 `componentValue`） |
+| `EruptButtonHandler<T>` | `BUTTON` 字段的 `@ButtonType(handler)` | `click`（返回在浏览器执行的 JavaScript）、`populateForm`、`buildEditExpr`，2.5.0+ |
 | `PowerHandler` | `@Power(powerHandler)` | 在声明的权限基础上进一步收窄 |
 | `ExprBool.ExprHandler` | `show` / `ifRender` | 按用户控制操作、视图、编辑项的可见性 |
 | `Readonly.ReadonlyHandler` | `@Readonly(exprHandler)` | 按用户控制只读 |
@@ -307,15 +308,21 @@ resp.setStatus(r.status()); resp.setContentType(r.contentType()); resp.getOutput
 | `address()` | 当前注册地址，设置或连接前为 `null` |
 | `heartbeat(Duration)` | 心跳间隔，默认 15 秒 |
 
-## 签名校验
+## 协议 v2 与签名校验 <Badge type="tip" text="v2.5.0+" /> {#protocol-v2}
 
-服务端的每次调用都带有 `Erupt-Signature`（以 access-token 为密钥的 HMAC-SHA256，覆盖方法、路径、时间戳、`Erupt-Enforced`、用户与请求体），节点逐一校验：
+自 2.5.0 起，轻量节点以**节点协议 v2（瘦节点）**注册（[PROTOCOL.md](https://github.com/erupts/erupt/blob/develop/erupt-cloud/PROTOCOL.md) §12）：权限、查询条件、记录的校验与值的规整全部由 Server 完成，节点只负责存取数据、运行你的处理器。
 
-- `requireSignature(true)` 后，仅携带明文 `Access-Token` 的调用一律拒绝；服务端对应关闭 `erupt.cloud-server.plain-access-token`
-- `Erupt-Enforced` 只有在签名校验通过后才被信任；带有 `Origin` 头的请求（浏览器直连）直接返回 403
-- 服务端未声明 `Erupt-Enforced: power` 时，节点向服务端查询用户权限（`erupt-power`，缓存 5 秒），查询失败视为无权限
-- 查询条件的字段与排序字段都按模型白名单校验，不会进入 SQL
+:::warning 需要 Cloud Server 2.5.0 及以上
+v2 节点只与支持 v2 的 Server 通信（2.5.0 及以上），不会回退到 v1：连接到旧版 Server 时，节点在日志中提示需要升级 Server 并停止注册。请先升级 Server，再升级节点。
+:::
+
+- 服务端的每次调用都必须带有有效的 `Erupt-Signature`（以 access-token 为密钥的 HMAC-SHA256，覆盖方法、路径、时间戳、`Erupt-Enforced`、用户与请求体），以及该接口所依赖的 `Erupt-Enforced`（`power`；表格查询另需 `query`，新增 / 修改另需 `record`），否则返回 403；带有 `Origin` 头的请求（浏览器直连）同样返回 403
+- 节点不再接受明文 `Access-Token`，也不再回调 `erupt-power` 查询权限：用户权限与声明的 `@Power` 由 Server 校验，按用户收窄权限的 `PowerHandler` 仍会在节点上再执行一次
+- 查询条件的字段与排序字段只以模型的列进入 SQL，所有值均以参数绑定
+- 行操作、动态选项（CHOICE / MULTI_CHOICE / TAGS 的 `fetchHandler`，按正在填写的表单计算）、onchange、自动补全与按钮统一走 `invoke` 接口；钻取以条件加上请求体中的钻取名到达，树联动以条件到达，引用选择器与字段子模型由 Server 提供
+- 列统计接口（`data/aggregate`）与按主键批量读取（`batch` 能力）已支持；`Node.userInfo()`、`Node.config()` 回调 Server 获取当前用户信息与配置
+- 同一节点的所有实例必须使用同一协议版本：升级时先停掉旧实例再启动新实例，不要混跑
 
 :::warning 尚未支持
-子表（TAB_*）、TPL 类型的操作、`@Erupt(filter)`、引用字段的 depend 字段、提示信息的国际化。节点未实现的接口返回 404，由服务端兜底或隐藏对应功能。
+子表（TAB_*）、TPL 类型的操作、`@Erupt(filter)`、提示信息的国际化。节点未实现的接口返回 404，由服务端兜底或隐藏对应功能。
 :::

@@ -21,3 +21,16 @@ ER 图：
 `e_flow`、`e_flow_group`、`e_flow_instance` 三张表带有 Hibernate `@TenantId` 列 `tenant_id`（`varchar`，非空，平台行为 `'0'`，租户行为 [erupt-tenant](/zh/modules/pro/erupt-tenant/) 的租户 ID）。查询时 Hibernate 自动限定到当前会话的租户、插入时自动填充，因此流程定义、流程分组与流程实例天然按租户分列；节点记录、审批任务、意见、表单历史等子表不单独带租户列，跟随其所属实例。
 
 流程表中对用户的引用（发起人、审批人、创建人等）指向 `e_upms_user`（实体 `EruptUserVo`），租户用户与平台用户同在这张表中，详见 [多租户开发](/zh/modules/pro/erupt-flow/development#多租户支持)。
+
+## 新增列 <Badge type="tip" text="v2.5.0+" />
+
+| 表 | 列 | 说明 |
+| --- | --- | --- |
+| e_flow | `actions` | 流程接管的表格操作（`ADD` / `EDIT` / `DELETE`），以 JSON 文本存储，见 [表格增删改审批](/zh/modules/pro/erupt-flow/development#表格增删改审批) |
+| e_flow | `persist` | 新增数据入库时机：`BEFORE`（默认）/ `AFTER_APPROVAL` |
+| e_flow_instance | `action` | 发起实例的表格操作，子流程为空 |
+| e_flow_instance | `commit_error` | 审批已通过但表拒绝变更时的原因，此时实例以 `TERMINATED` 结束 |
+| e_flow_instance | `duration_seconds` | 实例从发起到结束的秒数，见 [效率指标](/zh/modules/pro/erupt-flow/development#效率指标) |
+| e_flow_instance_approval_task | `handle_seconds` | 任务从到达到被决定的秒数 |
+
+`e_flow_instance` 另新增 `(erupt, erupt_model_id)` 联合索引，用于按记录查找审批。

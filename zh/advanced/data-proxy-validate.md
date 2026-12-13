@@ -62,7 +62,7 @@ public void beforeAdd(EruptTest model) {
 
 - 只检查**本次提交中出现**的字段，因此单元格编辑只检查那一个字段
 - 修改时，与库中已存值相同的值直接通过：规则收紧（选项下线、上限调低）之前存的老数据不会阻塞该记录其他字段的修改
-- 这层校验在 `DataProxy.validate` 之前执行，业务规则仍写在 `validate` 中
+- 这层校验在字段规则与 `DataProxy.validate` 通过之后执行，业务规则仍写在 `validate` 中（顺序见下节）
 
 ```java
 @EruptField(
@@ -71,3 +71,46 @@ public void beforeAdd(EruptTest model) {
 )
 private Integer discount; // 接口提交 120 同样被拒绝
 ```
+
+## 一次报告所有不通过的字段 <Badge type="tip" text="v2.5.0+" /> {#field-errors}
+
+2.5.0 起，保存被拒绝时服务端**一次性列出所有不通过的字段**，编辑表单逐个标红并把提示写在字段下方，第一个出错的字段会被滚动到可见位置（所在的步骤、分组会自动展开）；顶部提示仍然显示第一条信息，并以 `(+N)` 标出其余条数。字段值一旦修改，它的标记即消失。
+
+### 响应结构：R.errors
+
+```json
+{
+  "success": false,
+  "message": "价格 不能为空",
+  "errors": [
+    { "field": "price", "message": "价格 不能为空" },
+    { "field": "address.city", "message": "城市 不能为空" }
+  ]
+}
+```
+
+- `errors` 按表单顺序每个字段一条；`message` 仍是第一条，只读 `message` 的调用方不受影响；没有字段错误时 `errors` 不出现在 JSON 中
+- `field` 为字段名；`COMBINE` 内部字段用点号路径（`address.city`）；`MULTI_FORM` / `TAB_TABLE_ADD` 只以表格字段本身出现一次，信息中注明第一处出错的行；`field` 为 null 表示针对整条记录的错误
+
+### 校验顺序
+
+1. **字段规则**：必填、正则、数字、长度、XSS 以及嵌套表单的规则，一次报告所有不通过的字段（命中 XSS 立即终止）
+2. **`DataProxy.validate`**：只在字段规则全部通过后执行（跨字段规则要读其他字段），报告一个错误
+3. **声明的限制**（上节 `EruptValueValidator`）：同样一次报告所有不通过的字段
+
+同时含有第 1 类和第 3 类错误的表单，修正前者后再提交会看到后者。
+
+### 在 validate 中指明字段：EruptFieldException
+
+在 `DataProxy#validate` 中抛出 `EruptFieldException`，错误就会落到指定字段上，而不只是一条顶部提示：
+
+```java
+@Override
+public void validate(Product model) {
+    if (model.getPrice().compareTo(model.getCost()) < 0) {
+        throw EruptFieldException.of(Product::getPrice, "售价不能低于成本");
+    }
+}
+```
+
+`EruptFieldException`（`xyz.erupt.core.exception`）继承自 `EruptException`，也可用 `new EruptFieldException("address.city", "...")` 直接写路径。抛出普通 `EruptException` / `EruptApiErrorTip` 时行为与以前相同。

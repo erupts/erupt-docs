@@ -60,6 +60,7 @@ const groups = [
             {icon: '🔑', name: 'Erupt SSO', artifact: 'erupt-sso', desc: 'OAuth2 / OIDC single sign-on, providers configured in the admin without a restart', link: '/en/modules/erupt-sso'},
             {icon: '🔗', name: 'Erupt Share', artifact: 'erupt-share', desc: 'One link opens a form or any menu page to the public, with expiry, visit cap and password', link: '/en/modules/erupt-share'},
             {icon: '📡', name: 'Erupt Webhook', artifact: 'erupt-webhook', desc: 'Add / update / delete events POSTed to external URLs, HMAC-signed with retries', link: '/en/modules/erupt-webhook'},
+            {icon: '📝', name: 'Erupt Feedback', artifact: 'erupt-feedback', desc: 'Pick an element on the page and leave feedback with its model / field context; assigned and answered in the admin', link: '/en/modules/erupt-feedback'},
             {icon: '🎛️', name: 'Erupt Config', artifact: 'erupt-config', desc: 'Runtime settings layered by Spring profile, applied without a restart', link: '/en/modules/erupt-config'},
             {icon: '🕘', name: 'Erupt Revision', artifact: 'erupt-revision', desc: 'Field-level record history, rollback and a recycle bin', link: '/en/modules/erupt-revision'},
             {icon: '🗄️', name: 'Erupt File Center', artifact: 'erupt-file-center', desc: 'Finder-style file center over the upload directory, local folders, S3 and SFTP', link: '/en/modules/erupt-file-center'},

@@ -11,6 +11,10 @@ Erupt 的配置分两处：**后端**写在 `application.yml`，**前端**写在
 
 文件需手动创建，位置：`/resources/public/app.js`
 
+:::tip 在线修改：站点设置
+2.5.0 起，标题、Logo、登录页、外观默认值、语言、顶栏链接、水印等常用项也可以在 **系统管理 → [站点设置](/zh/modules/erupt-upms/site-setting)** 中在线修改，不用改文件、不用重启。站点设置里填了值的项覆盖本文件中的同名键，留空的项沿用本文件；本文件仍负责站点设置不覆盖的部分（接口地址、地图、`r_tools`、回调函数等）。
+:::
+
 功能包括：基础参数配置，路由回调函数，全局生命周期函数等
 
 ```javascript
@@ -77,7 +81,9 @@ window.eruptSiteConfig = {
         compact: false,
         // 主题风格："default" | "brutalist" | "liquid-glass"
         //   | "workspace"（工作台外壳：品牌色框架 + 圆角内容卡片，v2.3.0+）| "classic"（Ant Design Pro：深蓝侧栏 + 白色顶栏，v2.3.0+）
-        //   | "material"（Material 3 / Gmail：品牌色调的容器面 + 圆角纸面 + 胶囊菜单行，v2.4.0+）| "terminal"（荧光控制台：黑色画布、等宽字体、单一荧光色，v2.4.0+）
+        //   | "terminal"（荧光控制台：黑色画布、等宽字体、单一荧光色，v2.4.0+；2.5.0 起只有深色）
+        //   | "polaris"（Shopify 后台：近黑顶栏、灰色工作台、墨色斜面按钮，v2.5.0+）| "neon"（科幻控制台：深空外壳、玻璃面板、霓虹辉光，只有深色，v2.5.0+）
+        //   "material" 已在 2.5.0 移除，配置该值按默认皮肤显示
         skin: "default",
         // 仅 workspace 皮肤：导航框架配色预设，不设则从主题色推导，v2.3.0+
         //   浅色："mist" | "sky" | "azure" | "salt" | "gray" | "mint" | "mint-chip" | "lime" | "citrus" | "banana" | "brass" | "almond" | "peach"

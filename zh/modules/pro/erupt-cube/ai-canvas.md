@@ -6,7 +6,7 @@
 
 Erupt Cube 与 [Erupt AI Canvas](/zh/modules/erupt-ai-canvas) 深度结合：语义层负责"算得对"，AI 画布负责"长得好看"。你在建模时定义好的维度、指标、口径与数据权限，直接成为 AI 生成页面的数据底座。
 
-<img src="/cube/ai-canvas-neobrutalism.png" width="900" alt="AI 画布生成的新粗野主义风格 AI 对话监控面板：KPI 卡 + 趋势 / 占比 / 模型用量图表 + 明细列表">
+<img src="/cube/ai-canvas-neobrutalism.png" width="900" alt="AI 画布生成的新粗野主义风格门店看板：KPI 卡 + 城市营收排行 / 品类占比 + 门店列表">
 
 ## 为什么需要 AI 画布
 
@@ -34,7 +34,7 @@ Erupt Cube 与 [Erupt AI Canvas](/zh/modules/erupt-ai-canvas) 深度结合：语
 
 同一份 Cube 数据，只需说一句"生成新风格页面"，就能得到完全不同的展现。每一轮生成都是独立版本，随时切换、随时回退。
 
-<img src="/cube/ai-canvas-designer.png" width="900" alt="设计器中同一份 Cube 数据以高端商务深色风格生成的统计看板，右侧为多轮生成的版本列表">
+<img src="/cube/ai-canvas-designer.png" width="900" alt="设计器中同一份 Cube 数据以赛博朋克风格生成的门店看板，右侧为多轮生成的版本列表">
 
 - **流式生成**：逐字输出，实时预览，随时中止
 - **元素拾取修改**：点选页面上的某个图表或卡片，只改这里，其余不动

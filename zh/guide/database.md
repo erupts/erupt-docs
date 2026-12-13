@@ -97,6 +97,10 @@ spring:
     database: h2
 ```
 
+:::tip 标识符自动加引号（v2.5.0+）
+H2 2.x 把 `VALUE` 等列名视为保留字，未加引号时 `e_upms_menu.value` 无法建表、erupt 无法启动。2.5.0 起，若未配置 `spring.jpa.properties.hibernate.globally_quoted_identifiers`，erupt 仅对 H2 自动开启标识符引号；其他数据库保持 Hibernate 默认，已有的未加引号的表结构仍能被找到。显式配置该属性时以配置为准。
+:::
+
 ## DB2
 
 ```yaml

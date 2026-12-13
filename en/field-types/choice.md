@@ -82,6 +82,34 @@ public class CityFetchHandler implements ChoiceFetchHandler<MyModel> {
 - Declare the watched field with `@ChoiceType(dependField = "province")`.
 :::
 
+### Rows of a Sub-table Following the Form <Badge type="tip" text="2.5.0+" /> {#parent-depend}
+
+The options of a row in a one-to-many sub-table (`TAB_TABLE_ADD`) can also follow a field of **the form the rows sit in**: put `ChoiceType.PARENT` (`$parent.`) before the field name and override the `fetchFilter` that takes `parent`, the form's current object:
+
+```java
+// an order line's product filtered by the order's store
+@EruptField(edit = @Edit(title = "Product", type = EditType.CHOICE,
+        choiceType = @ChoiceType(fetchHandler = ProductFetch.class, dependField = ChoiceType.PARENT + "store")))
+private String product;
+```
+
+```java
+public class ProductFetch implements ChoiceFetchHandler<OrderItem> {
+
+    @Override
+    public List<VLModel> fetch(String[] params) {
+        return productService.all();
+    }
+
+    @Override
+    public List<VLModel> fetchFilter(OrderItem item, Object parent, String[] params) {
+        return parent instanceof Order order ? productService.ofStore(order.getStore()) : List.of();
+    }
+}
+```
+
+When that field of the form changes, every row's options follow; the server's [option check](#server-side-option-check) reads the form too. The body of `choice-item-filter` and the other component endpoints carries the form along with the row as `$parent: {erupt, data}`.
+
 ## Dictionary Options
 
 `erupt-upms` ships two built-in `ChoiceFetchHandler` implementations backed by **Dictionary Management** — no custom handler needed to use dictionary items as dropdown options. Pass the dictionary code via `fetchHandlerParams`:

@@ -30,6 +30,9 @@ public interface IEruptDataService {
     /** 根据主键 id 获取单条数据，用于编辑回显 */
     Object findDataById(EruptModel eruptModel, Object id);
 
+    /** 按主键批量获取，顺序与 ids 一致，不存在的略过；默认逐个调用 findDataById（2.5.0+） */
+    default List<Object> findDataByIds(EruptModel eruptModel, Collection<?> ids) { ... }
+
     /** 查询分页数据，用于列表展示 */
     Page queryList(EruptModel eruptModel, Page page, EruptQuery eruptQuery);
 
@@ -68,6 +71,18 @@ public interface IEruptDataService {
 ::: warning 务必处理 conditionStrings
 `getConditionStrings()` 承载了 `@Filter`、`@Link` 下钻、`@LinkTree` 树形联动以及 `DataProxy.beforeFetch()` 追加的条件。自定义实现如果只处理 `getConditions()` 而忽略 `getConditionStrings()`，下钻与 `@Filter` 将全部失效。
 :::
+
+#### findDataByIds：批量读取 <Badge type="tip" text="v2.5.0+" /> {#find-data-by-ids}
+
+`POST /erupt-api/data/batch/{erupt}`（表格视图 Sheet 读取可见行时使用，见 [按主键批量读取](/zh/advanced/rest-api#batch-read)）调用的是 `findDataByIds`。默认实现逐个调用 `findDataById`，无需改动即可工作；数据源支持一次查多条时（如 `WHERE id IN (...)`、HTTP 批量接口），重写它即可省去 N 次往返：
+
+```java
+@Override
+public List<Object> findDataByIds(EruptModel eruptModel, Collection<?> ids) {
+    // 一次查询取回全部记录，按 ids 的顺序返回，不存在的主键略过
+    return myClient.getByIds(ids);
+}
+```
 
 ### 2. 注册自定义数据源
 

@@ -11,6 +11,10 @@ Erupt is configured in two places: the **backend** in `application.yml`, and the
 
 Create the file manually at `/resources/public/app.js`.
 
+:::tip Change it online: Site Settings
+Since 2.5.0 the common keys — title, logos, login page, appearance defaults, languages, header links, watermark — can also be changed online under **System Management → [Site Settings](/en/modules/erupt-upms/site-setting)**, with no file edit and no restart. A value filled in there overrides the same key here, a blank one keeps this file's value, and this file still owns what Site Settings does not cover (API domain, map, `r_tools`, callbacks, ...).
+:::
+
 It covers: basic parameters, route callbacks, global lifecycle hooks, and more.
 
 ```javascript
@@ -78,7 +82,9 @@ window.eruptSiteConfig = {
         compact: false,
         // Skin: "default" | "brutalist" | "liquid-glass"
         //   | "workspace" (chat-app frame: brand-tinted sidebar + header, content as a rounded card, v2.3.0+) | "classic" (Ant Design Pro: navy sidebar, white header, v2.3.0+)
-        //   | "material" (Material 3 / Gmail: brand-tinted surface container, rounded sheet, pill menu rows, v2.4.0+) | "terminal" (phosphor console: black canvas, monospace, one glowing accent, v2.4.0+)
+        //   | "terminal" (phosphor console: black canvas, monospace, one glowing accent, v2.4.0+; dark only as of 2.5.0)
+        //   | "polaris" (Shopify admin: near-black bar, gray workbench, ink beveled buttons, v2.5.0+) | "neon" (sci-fi console: deep-space chrome, glass panels, neon glow, dark only, v2.5.0+)
+        //   "material" was removed in 2.5.0; that value shows the default skin
         skin: "default",
         // workspace skin only: navigation frame preset, derived from primaryColor when unset (v2.3.0+)
         //   light: "mist" | "sky" | "azure" | "salt" | "gray" | "mint" | "mint-chip" | "lime" | "citrus" | "banana" | "brass" | "almond" | "peach"

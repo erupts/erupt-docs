@@ -86,3 +86,36 @@ That table is neither read nor written after the upgrade and Hibernate will not 
 
 - Supported field types include: `INPUT`, `TEXTAREA`, `NUMBER`, `DATE`, `BOOLEAN`, `CHOICE`, `MULTI_CHOICE`, `SLIDER`, `RATE`, `COLOR`, `REFERENCE_TREE`, `REFERENCE_TABLE`, and other common types.
 - Reference fields (`REFERENCE_*`) must link to an already-registered Erupt model.
+
+## Extend Mode: Adding Fields to a Code Model <Badge type="tip" text="v2.5.0+" /> {#extend-mode}
+
+Besides designing models from scratch, the designer can add fields at runtime to **a model written in code**, without touching the code or restarting. The model has to be marked `@EruptExtensible`:
+
+```java
+@EruptExtensible
+@Erupt(name = "Customer")
+@Table(name = "t_customer")
+@Entity
+public class Customer extends BaseModel {
+    // the fields declared in code stay as they are
+}
+```
+
+- A user allowed to design sees a **Design** entry on the model's table page, which opens the designer in extend mode: the code fields (from `@EruptField`) are read-only, the added ones editable and switchable off
+- Once published, the added fields are stored in extension columns added to **the model's own table** (named by the system, never renamed afterwards); lists, forms, detail, cell edit, search, sort and Excel import read and write them like annotated fields, at once
+- Only scalar types can be added (text, long text, integer, long, decimal, boolean, date, date-time); a relation needs an entity mapping and must be defined in code. Long text uses the dialect's unbounded text type
+- The table **only ever gains columns**: switching off or removing a published field takes it off the model, its column and data stay, and switching it back on restores it
+- The added fields can be exported as annotation code, to move them into the model's source later
+- Extension columns are read and written by erupt-data-jpa, so only JPA models qualify; a model without `@EruptExtensible` cannot be extended
+
+These built-in models are marked `@EruptExtensible`:
+
+| Module | Models |
+| --- | --- |
+| erupt-upms | users `EruptUser`, organizations `EruptOrg`, posts `EruptPost`, roles `EruptRole`, dictionary items `EruptDictItem` |
+| erupt-ai-dev | requirements `DevRequirement`, projects `DevProject` |
+| erupt-ai-rag | knowledge documents `KnowledgeDocument` |
+
+:::info Served by erupt-iam
+The extend-mode page is the open-source designer; the endpoints that store and publish the added fields (`/erupt-api/iam/extend`) and the Extend Field menu come with the commercial module [erupt-iam](/en/modules/pro/erupt-iam/#added-fields), which builds on erupt-designer.
+:::

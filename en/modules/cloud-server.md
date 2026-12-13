@@ -114,17 +114,36 @@ The server answers the following from the node's build, reading and writing data
 
 ### Node capabilities and the invoke endpoint
 
-A node may declare `capabilities` when it registers; today the only one is `invoke`. A node registering `invoke` (the language SDKs do) serves a single endpoint for a field's own code:
+A node may declare `capabilities` when it registers: `invoke`, and since 2.5.0 `batch` (see [Batch read](#batch-read) below). A node registering `invoke` (the language SDKs do) serves a single endpoint for a field's own code:
 
 ```
 POST /erupt-api/invoke/{erupt}/{kind}/{name}
 ```
 
-`kind` is `options` (options from a fetchHandler), `onchange`, `autocomplete`, `button`, `operation` (a row operation) or `operation-form` (the operation form's opening values); the server turns the browser's corresponding calls into this one, and reads the reference picker itself. A node without `invoke` (a Java node) still receives the original `comp/choice-item`, `data/onchange`, `comp/button`, `data/{erupt}/operator/{code}` and related endpoints.
+`kind` is `options` (options from a fetchHandler), `onchange`, `autocomplete`, `button`, `operation` (a row operation) or `operation-form` (the operation form's opening values); the server turns the browser's corresponding calls into this one, and reads the reference picker itself. A node without `invoke` (the Spring Java node) still receives the original `comp/choice-item`, `data/onchange`, `comp/button`, `data/{erupt}/operator/{code}` and related endpoints.
+
+### Batch read <Badge type="tip" text="v2.5.0+" /> {#batch-read}
+
+`POST /erupt-api/data/batch/{erupt}` ([Batch Read by Primary Key](/en/advanced/rest-api#batch-read)) works for node models too: a node declaring the `batch` capability (the Spring node and Node Lite both do) is forwarded the call and answers every record at once; for any other node, or when the node answers 404 / 405, the server reads each row through the node's get. Language SDK nodes therefore need no change.
 
 :::info Protocol spec and language SDKs
 The full wire protocol is in [erupt-cloud/PROTOCOL.md](https://github.com/erupts/erupt/blob/develop/erupt-cloud/PROTOCOL.md); the JSON Schema generated with erupt lives in `schema/erupt-annotations.schema.json` and `schema/erupt-node-defaults.json`. The Python, Go, TypeScript, PHP and .NET node SDKs built on them are in [erupt-sdk](https://github.com/erupt-io/erupt-sdk); for a non-Spring node on the JVM see [Node Lite](/en/modules/cloud-node-lite).
 :::
+
+## Protocol v2: Thin Nodes <Badge type="tip" text="v2.5.0+" /> {#protocol-v2}
+
+The 2.5.0 server speaks node protocol v2 ([PROTOCOL.md](https://github.com/erupts/erupt/blob/develop/erupt-cloud/PROTOCOL.md) §12). A node registering with `protocolVersion: 2` declares **only what it sets** and receives signed, checked and normalized calls; the work every SDK repeated before is done once, by the server:
+
+| Step | What the server does |
+| --- | --- |
+| Negotiation | Answers the newest version it speaks at registration; refuses an unknown version, and an instance whose version differs from the node's live instances |
+| Builds | Completes a node's sparse build from the annotation defaults (fields and `TAB_TREE` tabErupts too) and refuses one that does not read back as the annotations; resolves the AUTO view type, search operator and bool type as a local erupt does; keeps server-only attributes from the browser |
+| Requests | Types every condition and record value by its field and refuses an object or array where one value goes; fixes the value shape of each operator; turns link trees into `IN` conditions; turns a drill into a condition on the join column and drops a drill the browser writes into the body |
+| Power | Enforces the rights the node switches off in its build next to the user's, for in-process callers (AI tools, workflow) as well |
+| Records | A form view's save and a sub-table row are checked and normalized like any add or update |
+| Reference labels | Read the node's table with a `power,query` signature |
+
+A v2 node never receives the plain `Access-Token`, only signatures. **A node that sends no `protocolVersion` (such as the Spring [erupt-cloud-node](/en/modules/cloud-node)) is served as v1, exactly as before.** [Node Lite](/en/modules/cloud-node-lite#protocol-v2) registers as v2 since 2.5.0 and therefore needs a 2.5.0 or later server.
 
 ## Docker Deployment
 

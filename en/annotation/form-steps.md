@@ -20,7 +20,7 @@ When a form has many fields, showing every input at once overwhelms users. With 
 Steps are delimited by `DIVIDE` fields:
 
 - Each `DIVIDE` field starts a new step
-- The `DIVIDE`'s `title` becomes the step **title**, and its `desc` becomes the step **description**
+- The `DIVIDE`'s `title` becomes the step **title**, and its `desc` becomes the step **description** (as of 2.5.0 it sits behind a question mark beside the title, shown on hover, which keeps the step bar compact)
 - Fields between two `DIVIDE`s belong to the preceding step
 
 ## Full Example

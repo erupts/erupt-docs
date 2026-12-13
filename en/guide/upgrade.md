@@ -2,6 +2,109 @@
 
 This document lists the notable changes for each Erupt release. Read the sections in version order.
 
+## V 2.5.0 Upgrade Guide
+
+This section covers what to watch for when upgrading from 2.4.x to 2.5.0.
+
+### Requirements
+
+| Item | Requirement |
+| --- | --- |
+| Erupt | Every dependency at `2.5.0` |
+| Spring Boot | **3.5.16**, same as 2.4.x, nothing to change |
+| JDK | **JDK 17** minimum, unchanged |
+| Database | No new minimum version; schema changes below. [Fields added at runtime](/en/modules/erupt-designer#extend-mode) need a database account with the `ALTER` privilege |
+| erupt-cloud | With [erupt-cloud-node-lite](/en/modules/cloud-node-lite#protocol-v2), **upgrade the server to 2.5.0 before the nodes**: a 2.5.0 lite node only talks to a server that speaks protocol v2. Spring nodes and erupt-sdk nodes are unaffected |
+| erupt-flow / erupt-tenant / erupt-cube | Upgrade to their 2.5.0 releases together |
+
+### Step 1: Change the Dependency Version
+
+```xml
+<properties>
+    <erupt.version>2.5.0</erupt.version>
+</properties>
+```
+
+No artifactId was renamed; the 2.4.x coordinates stay as they are.
+
+### Step 2: Add New Modules (Optional)
+
+| Module | artifactId | Purpose |
+| --- | --- | --- |
+| [Page feedback](/en/modules/erupt-feedback) | `erupt-feedback` | Pick an element on a page and leave feedback on it; included in `erupt-spring-boot-starter-all` |
+| [Identity & Access](/en/modules/pro/erupt-iam/) (commercial) | `erupt-iam` | Password and login policies, passkeys, directory sync, SCIM, field and data permissions |
+
+### Breaking and Behavior Changes
+
+#### 1. Tables Query Automatically by Default <Badge type="warning" text="Default changed" />
+
+`@Layout(autoQuery)` now defaults to `true`: a change to a choice, boolean, date or reference search condition refreshes the table, while typed conditions still wait for Enter or the query button. For a large or costly model write `@Layout(autoQuery = false)`, or turn it off site-wide with `autoQuery: false` in `app.js`. See [@Layout](/en/annotation/layout#autoquery-auto-query).
+
+#### 2. Resetting a Password or MFA Needs Its Own Grant <Badge type="warning" text="Re-grant needed" />
+
+The two user row operations no longer come with the User menu; each is now a button menu under it. The button menus are created on upgrade, but **existing roles do not get them ticked**: apart from super admins, roles that used to reset passwords or MFA must be granted them again in role management. See [Reset Password and Reset MFA Permissions](/en/modules/erupt-upms/user#reset-password-and-reset-mfa-permissions).
+
+#### 3. Row-level Data Permissions Are Checked on Write <Badge type="warning" text="Permission tightened" />
+
+A row just added, edited or cell-edited must stay within the user's data scope: one may neither add a row beyond one's reach nor move one out of it, and a refusal rolls the whole write back. Processes that relied on writing outside one's own scope need adjusting. See [Checked on Write Too](/en/modules/erupt-upms/org-post#checked-on-write-too).
+
+#### 4. Integration and Log Menus Leave System Management
+
+Open API, SSO, webhooks and share links move to a new Integrations root; online users, login / operation logs, revisions, comments and the system log move to Audit & Logs. Existing role grants keep working, since the new root folders appear above every granted menu; menu paths in your own guides or training material need updating. Custom modules hang their pages on the new roots with `EruptUpmsAutoConfiguration.integrationMenu()` / `auditMenu()`. See [Menu Management](/en/modules/erupt-upms/menu#system-management-integrations-audit-logs).
+
+#### 5. The Material Skin Is Removed
+
+A browser that had Material chosen, and an `app.js` with `theme.skin: 'material'`, fall back to the default skin. Polaris and Neon are new; Neon and Terminal are dark-only and hide the light / dark switch. See [Appearance](/en/guide/ui#skins-added-and-removed).
+
+#### 6. Site Settings Override `app.js`
+
+erupt-upms adds [site settings](/en/modules/erupt-upms/site-setting): a value saved in the admin UI overrides the same key in `app.js`, and a blank one keeps `app.js`. The upgrade itself changes nothing on screen; if the title, logos or watermark ever disagree with `app.js`, check whether someone filled in the site settings.
+
+#### 7. erupt-cloud-node-lite Speaks Protocol v2 <Badge type="warning" text="Upgrade together" />
+
+Lite nodes register with protocol v2: every call is signed, the server checks rights, query conditions and records, and the node no longer offers the `erupt-power` callback or a plain Access-Token. Against an older server that does not speak v2 the node logs that the server needs an upgrade and stops registering; it never falls back. See [Node Lite protocol v2](/en/modules/cloud-node-lite#protocol-v2).
+
+#### 8. Validation Reports Every Refused Field
+
+A refused save now carries an `errors` array (`[{field, message}]`); `message` still holds the first entry, so clients that read `message` alone are unaffected. See [Every Refused Field at Once](/en/advanced/data-proxy-validate#field-errors).
+
+### Default Value Changes to Watch
+
+| Item | 2.4.x | 2.5.0 |
+| --- | --- | --- |
+| `@Layout(autoQuery)` | `false` | `true` |
+| Reset password / reset MFA | Granted with the User menu | Button permissions of their own |
+| Row-level data permissions | Reads only | Reads and writes |
+| Skin values | Include `material` | `material` removed; `polaris`, `neon` added |
+| AI chat title | The first message verbatim | Written by the model; `erupt.ai.auto-title: false` turns it off |
+| H2 identifier quoting | Hibernate's default | On for H2 when `globally_quoted_identifiers` is not set |
+
+### Database Changes
+
+::: details Show the list of schema changes
+> Hibernate applies schema changes at startup; run them by hand only when automatic DDL is off (`spring.jpa.hibernate.ddl-auto=none` or `validate`).
+
+The full SQL is in [2.5.0 Changelog → Database Changes](/en/guide/changelog#database-changes). It covers:
+
+- `e_flow`: `actions`, `persist` added; `e_flow_instance`: `action`, `commit_error`, `duration_seconds` added; `e_flow_instance_approval_task`: `handle_seconds` added (with erupt-flow)
+- `e_cube_dashboard`: `type` added, existing rows backfilled with `DASHBOARD` (with erupt-cube)
+- `e_tenant_config`: `css`, `js` become `LONGTEXT`; Hibernate does not change an existing column's type, so run it by hand (with erupt-tenant)
+- New tables created by Hibernate: `e_upms_site_setting`, `e_upms_table_view`, and the new module's `e_feedback`, `e_feedback_target`
+- [Fields added at runtime](/en/modules/erupt-designer#extend-mode) are published by erupt running `ALTER TABLE … ADD` on the model's table, regardless of `ddl-auto`
+
+:::
+
+### Post-upgrade Checklist
+
+After the restart, confirm in order:
+
+1. **Reset password / MFA** — non-super-admin roles that need them have the new button permissions (change 2)
+2. **Data permissions** — spot-check roles under row-level rules: adds and edits are not refused as out of scope (change 3)
+3. **Auto query** — costly models have `autoQuery` turned off where needed (change 1)
+4. **erupt-cloud projects** — the server reached 2.5.0 before the lite nodes (change 7)
+5. **Projects with automatic DDL off** — the SQL above has run, and `e_cube_dashboard.type` and `e_flow.persist` are backfilled
+6. **Frontend cache** — force-refresh the browser cache if a page misbehaves
+
 ## V 2.4.0 Upgrade Guide
 
 This section covers what to watch for when upgrading from 2.3.x to 2.4.0.
@@ -79,7 +182,7 @@ erupt:
 
 #### 5. upms Tables Gain a Tenant Column and Per-tenant Uniqueness <Badge type="warning" text="Schema change" />
 
-`e_upms_user` / `e_upms_role` / `e_upms_org` / `e_upms_post` and the login log, operation log and comment tables gain a `tenant_id` column (`'0'` for the platform), filtered by Hibernate `@TenantId`. Projects without multi-tenancy notice nothing; custom SQL inserting into these tables may set `tenant_id = '0'`, though the column has that default. SQL in [Database Changes](#database-changes) below.
+`e_upms_user` / `e_upms_role` / `e_upms_org` / `e_upms_post` and the login log, operation log and comment tables gain a `tenant_id` column (`'0'` for the platform), filtered by Hibernate `@TenantId`. Projects without multi-tenancy notice nothing; custom SQL inserting into these tables may set `tenant_id = '0'`, though the column has that default. SQL in [Database Changes](#database-changes-1) below.
 
 #### 6. erupt-tenant Refactor: Tenant Users Move into the upms Tables <Badge type="danger" text="Manual migration" />
 
@@ -144,7 +247,7 @@ After the refactor, every module built on erupt-upms is tenant-isolated with no 
 ::: details Show the schema changes
 > Schema changes are applied by JPA / Hibernate at startup. Run them by hand only when automatic DDL is disabled (`spring.jpa.hibernate.ddl-auto=none` or `validate`).
 
-The full SQL is in [2.4.0 changelog → Database Changes](/en/guide/changelog#database-changes):
+The full SQL is in [2.4.0 changelog → Database Changes](/en/guide/changelog#database-changes-1):
 
 - `e_upms_user`, `e_upms_role`, `e_upms_org`, `e_upms_post`: new `tenant_id`, unique constraints become tenant + account / code
 - `e_upms_login_log`, `e_upms_operate_log`: new `tenant_id`
@@ -273,7 +376,7 @@ The four `DIVIDE` step markers (`accountStep` / `orgStep` / `pwdStep` / `securit
 Hibernate applies these changes automatically at startup; run them by hand only when automatic DDL is disabled (`spring.jpa.hibernate.ddl-auto=none` or `validate`).
 :::
 
-The full SQL is in [2.3.0 Changelog → Database Changes](/en/guide/changelog#database-changes-1). It covers:
+The full SQL is in [2.3.0 Changelog → Database Changes](/en/guide/changelog#database-changes-2). It covers:
 
 - `e_upms_user`: new columns `mfa_enabled`, `mfa_secret`, `mfa_recovery_codes`
 - `e_generator_class`, `e_generator_field`: new columns (with erupt-generator)
@@ -418,7 +521,7 @@ Menu initialization **only adds, never moves**, so the existing `EruptClassInfo`
 Schema changes are applied automatically by JPA / Hibernate at startup. Run them manually only if automatic DDL is disabled (`spring.jpa.hibernate.ddl-auto=none` or `validate`).
 :::
 
-The full SQL is in [2.2.0 Changelog → Database Changes](/en/guide/changelog#database-changes-2). It covers:
+The full SQL is in [2.2.0 Changelog → Database Changes](/en/guide/changelog#database-changes-3). It covers:
 
 - `e_remote_host`: created when [erupt-remote](/en/modules/erupt-remote) is added; Hibernate builds it on its own
 - `e_ai_canvas_model`: new table; `data_type` and `target_model` on `e_ai_canvas` are migrated and then dropped (when erupt-ai-canvas is used)

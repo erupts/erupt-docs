@@ -67,6 +67,9 @@ public @interface Layout {
     // truncate a cell that overflows its column with an ellipsis; false wraps it instead and keeps every button of the operation column visible (2.3.0+)
     boolean tableTruncate() default true;
 
+    // query the table as soon as a pick-type search condition (choice, boolean, date, reference) changes; on by default (2.5.0+)
+    boolean autoQuery() default true;
+
     enum FormSize {
         // default layout: up to three form components per row
         DEFAULT, 
@@ -79,7 +82,7 @@ public @interface Layout {
         BACKEND,
         // client-side pagination
         FRONT,
-        // no pagination; max records: pageSizes[pageSizes.length - 1] * 10
+        // no pagination: one request for pageSizes[pageSizes.length - 1] * 10 records, rows beyond that are not shown
         NONE
     }
 
@@ -132,6 +135,35 @@ By default a cell that overflows its column is cut off with an ellipsis and the 
 - Data columns drop their `nowrap` / ellipsis and wrap with the content
 - The operation column is sized for one row of icons and the remaining buttons flow onto the next line — a model with many row actions no longer loses the tail of them behind an ellipsis
 - Row height varies with the content, so fixed-height virtual scrolling stays off for these tables; keep the default on models with very large result sets
+
+## Table Density <Badge type="tip" text="v2.5.0+" />
+
+The table toolbar has a "Table Density" button that switches rows between **Compact / Medium / Relaxed** heights. It is the same setting as "Table Density" in the system settings panel, kept in the current browser and applied to every table. All rows of a table keep one height: a compact row shows one line per cell, medium and relaxed show more; what does not fit ends in an ellipsis, and resting the pointer on the cell shows all of it in a floating card that can be scrolled and selected.
+
+The button shows on plain table views only; cards, boards, the matrix and the sheet are not affected by the row height.
+
+## autoQuery Auto Query <Badge type="tip" text="v2.5.0+" />
+
+A pick-type search condition — `CHOICE`, `BOOLEAN`, `DATE`, `REFERENCE_TABLE` / `REFERENCE_TREE` and the like — queries the table again as soon as it changes, with no click on "Query"; typed conditions such as text and numbers still wait for Enter or the "Query" button. From 2.5.0 this is **on by default** and can be turned off per model:
+
+```java
+@Erupt(
+    name = "Example",
+    layout = @Layout(autoQuery = false)
+)
+```
+
+or for the whole site in the frontend `app.js` (every model's `autoQuery` is then ignored):
+
+```javascript
+window.eruptSiteConfig = {
+    autoQuery: false
+};
+```
+
+:::tip
+While a condition marked [`@Search(notNull = true)`](/en/annotation/search#notnull-required-search-conditions) is still empty, entering the page or refreshing does not query and no longer warns; the "required" notice only appears when the user asks for a query.
+:::
 
 ## Fixed Columns
 

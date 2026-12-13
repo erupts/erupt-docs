@@ -48,7 +48,7 @@ AI Canvas 是构建在 [erupt-ai](/zh/modules/erupt-ai/) 之上的 AI 页面生�
 
 列表中的 **Path** 列可直接打开全屏预览（路由为 `#/fill/ai/canvas/{code}`）。
 
-<img src="/ai-canvas/ai-canvas3.png" width="900" alt="终端绿风格的用户卡片视图页面">
+<img src="/ai-canvas/ai-canvas3.png" width="900" alt="终端绿风格的门店卡片视图页面">
 
 :::tip
 生成的页面读取数据时使用**访问者本人的登录令牌**调用 Erupt 数据接口，因此数据权限始终跟随当前登录用户，不会越权。

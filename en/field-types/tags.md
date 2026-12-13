@@ -45,6 +45,23 @@ public class MyTagsFetchHandler implements TagsFetchHandler<MyModel> {
 }
 ```
 
+## Binding an Array or List <Badge type="tip" text="v2.5.0+" />
+
+Besides a `String`, a TAGS field can bind to a `String[]` or a `List<String>`: the value travels as a JSON array and `joinSeparator` is ignored. On JPA, store it as JSON with `@JdbcTypeCode(SqlTypes.JSON)` so the database dialect picks the column type (`jsonb`, `json`, or a character column where the database has no JSON type):
+
+```java
+@JdbcTypeCode(SqlTypes.JSON)
+@EruptField(
+    views = @View(title = "Stack"),
+    edit = @Edit(title = "Stack", type = EditType.TAGS, search = @Search(false))
+)
+private List<String> stack;
+```
+
+:::warning
+A JSON column takes no `LIKE`, so such a field cannot be searched by tag; give it `search = @Search(false)` (or leave `search` out).
+:::
+
 ## Configuration
 
 ```java

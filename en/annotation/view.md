@@ -113,6 +113,8 @@ The `group` text is translated like `title`; fixed columns and lone members (a g
 
 Declaring `statistic` on a column adds a totals bar under the table showing that column's aggregate. The aggregate covers **every row the list query matches**, not the current page: search conditions, `@Filter` and link-tree filters all affect it, paging does not.
 
+![Column statistics bar](/annotation/view-statistic.png)
+
 ```java
 @EruptField(views = @View(title = "Amount", statistic = View.Statistic.SUM))
 private BigDecimal amount;

@@ -14,7 +14,7 @@ erupt-websocket 提供 WebSocket 实时通信能力，可用于实时数据推�
 
 ## 实时通知演示
 
-引入 erupt-websocket 后，配合 erupt-notice 可实现站内实时消息推送：
+引入 erupt-websocket 后，配合 erupt-notice 可实现站内实时消息推送，服务端推送的消息会即时弹出：
 
 <img src="/websocket/demo.gif" width="900">
 

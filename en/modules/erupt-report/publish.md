@@ -1,6 +1,6 @@
 # Publishing Reports
 
-Go to Report Configuration and click the publish button.
+Go to Report Configuration and click the publish icon (the paper plane) on the row; the **Add to Menu** dialog opens.
 
 ![](/report/publish-1.png)
 

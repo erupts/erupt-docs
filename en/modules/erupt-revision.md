@@ -86,7 +86,7 @@ The table re-queries after a successful rollback.
 
 ## Recycle Bin and Restore
 
-**System Management → Record Revision** is the administrative view of the whole history. Filter **Operation** on **Delete** and it is the recycle bin: every record deleted through erupt is there:
+**Audit & Logs → Record Revision** is the administrative view of the whole history. Filter **Operation** on **Delete** and it is the recycle bin: every record deleted through erupt is there:
 
 | Column | Description |
 | --- | --- |

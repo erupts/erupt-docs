@@ -136,7 +136,7 @@ new MutationObserver(syncTheme).observe(root, {attributes: true, attributeFilter
 window.parent.location.hash = "#/build/table/EruptUser";
 ```
 
-**Switching the skin**: the host exposes `window.eruptApplySkin(skin)` with `default` / `classic` / `workspace` / `material` / `liquid-glass` / `brutalist` / `terminal` (`material` and `terminal` are new in 2.4.0); the default page's skin switcher is built on it.
+**Switching the skin**: the host exposes `window.eruptApplySkin(skin)` with `default` / `classic` / `workspace` / `polaris` / `neon` / `liquid-glass` / `brutalist` / `terminal` (`terminal` is new in 2.4.0, `polaris` and `neon` in 2.5.0; `material` was removed in 2.5.0); the default page's skin switcher is built on it (its swatches offer the seven skins other than Neon).
 
 :::warning Notes
 - `_token` travels in the iframe URL, so the home page must be served from the same origin as the workspace; never host it on a third-party site

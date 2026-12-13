@@ -50,6 +50,10 @@ public class Student extends BaseModel {
 
 <img src="/flow/model.png" width="820">
 
+:::tip `@EruptFlow` is optional as of 2.5.0
+The flow configuration can use any model the current user can open as the flow form: models that declare `@EruptFlow` are listed under "Flow models", the others under "Other models you can open". Declaring the annotation lists the model among the flow models and attaches [flow callbacks](#flow-callbacks-flowproxy) through `flowProxy`; models designed by drag and drop always carry it. Sending a table's add / edit / delete through approval no longer needs the annotation either; see [Table add / edit / delete through approval](#table-add-edit-delete-through-approval).
+:::
+
 ## Flow Callbacks (FlowProxy)
 
 Implement flow callbacks when business logic must run on node transitions (e.g., updating business status, sending notifications).
@@ -90,13 +94,18 @@ public class Student extends BaseModel {
 }
 ```
 
-All three `FlowProxy` methods are default methods — override only what you need:
+All `FlowProxy` methods are default methods — override only what you need:
 
 | Method | Triggered |
 | --- | --- |
 | onNodeStart | When a node starts |
 | onNodeEnd | When a node ends |
-| onReject | When the flow is rejected |
+| onReject | When the flow is rejected (an automatic rejection on approval timeout included) |
+| onFinish(flowInstance) <Badge type="tip" text="v2.5.0+" /> | When the instance ends approved; for a table approval the held-back change has reached the table by then |
+| onWithdraw(flowInstance) <Badge type="tip" text="v2.5.0+" /> | When the initiator withdraws the instance |
+| onTerminate(flowInstance, reason) <Badge type="tip" text="v2.5.0+" /> | When the instance is terminated: a node failed, or the table refused the change of an approved instance; `reason` is the node's error or the table's refusal and may be null |
+
+The callbacks run inside the flow's transaction, so a callback that throws rolls the whole step back.
 
 ## Launch a Flow via API
 
@@ -129,6 +138,132 @@ public class FlowTest extends EruptDemoApplicationTests {
 The flow code is shown on the flow edit page:
 
 <img src="/flow/flow-code.png" width="900">
+
+## Table Add / Edit / Delete through Approval <Badge type="tip" text="v2.5.0+" />
+
+A plain table's **add, edit and delete can go through approval first and take effect only once approved** (maker-checker). The business model needs no code change and no `@EruptFlow`: tick the table operations a flow takes over in its configuration in the flow designer. Bindings apply per tenant.
+
+| Flow setting | Field | Description |
+| --- | --- | --- |
+| Table operations | `EruptFlowConfig.actions` | Any of `ADD` / `EDIT` / `DELETE`. While one enabled flow takes an operation over, that operation takes effect only once approved; with none ticked the flow leaves the table alone and is launched from the dashboard only |
+| When a new record is saved | `EruptFlowConfig.persist` | `BEFORE` (at launch, the default) / `AFTER_APPROVAL` (once approved). Applies to adds on the table and launches from the dashboard alike; an edit or a delete is always applied once approved |
+
+What each operation does while under approval:
+
+| Operation | On submit | Approved | Rejected / withdrawn |
+| --- | --- | --- | --- |
+| Add, `BEFORE` | The record is written at once; the record is the request itself | The record stays | The record stays |
+| Add, `AFTER_APPROVAL` | The record lives in the flow instance only | Written to the table | Never written |
+| Edit | The row is unchanged and frozen | The row takes the submitted values | The row is unchanged |
+| Delete | The row is unchanged and frozen | The row is deleted | The row stays |
+
+After submitting, the table says "Submitted for approval (number); ... once approved" instead of reporting a save. Other rules:
+
+- **Picking the flow and the approvers**: when several flows take an operation over, the submitter picks one in a dialog, along with the people of its self-select nodes; with a single flow they may submit to, it is submitted straight away. When an operation needs approval but no flow lets the current user submit, the submission is refused with a hint to ask an administrator for access
+- **Pending rows are frozen**: a row with an edit or a delete awaiting approval cannot be changed or deleted again (`flow.change_pending_locked`), so the checker approves exactly what will apply
+- **No way around it**: an operation under approval is only taken through the table's submission; a direct write by import, cell edit, API or a custom handler is refused (`flow.change_requires_approval`)
+- **A change the table refuses**: when an approved change fails on the table (validation, a unique constraint, ...), the instance ends `TERMINATED` instead of `FINISH`, the reason is kept in `EruptFlowInstance.commitError` and the initiator is notified. If the flow finishes within the submitting request (no node to wait on), the submission itself fails on the spot
+- **Disabling a flow** stops new launches only: instances in flight are still listed and decided
+- **Who can read an instance**: besides its initiator and participants, whoever can see the row, not only through the approval menu
+- `EruptFlowInstance.action` records the table operation that launched the instance (null for a sub-flow)
+
+What the table and tree views show (erupt-web):
+
+- "Pending approval" in the toolbar lists the current user's own changes not applied yet (number, operation, submitted at)
+- "Approval settings" opens the flows bound to the model in the flow designer, or creates one when there is none
+- Rows under approval carry a mark, and a row's "Approval history" lists every approval of that row; a tree node waiting on an edit or a delete shows a clock
+- The approval detail shows the table operation of the instance; edit and delete requests carry a note, and "View changes" compares the request with the record; an approved instance whose change was not applied shows why
+
+Under the hood the takeover is `FlowModifyGate`, an implementation of erupt core's [`EruptModifyGate`](/en/advanced/data-proxy-crud#modify-gate) extension point: before a table's add / edit / delete is written, every `EruptModifyGate` bean is asked in turn, and the first one answering with a message owns the change while the table is left untouched.
+
+## Flow Simulation <Badge type="tip" text="v2.5.0+" />
+
+The flow designer's menu gains "Simulate": a dry run of the rule on the canvas, published or not yet saved. Pick an initiator (yourself when left empty) and fill in form values; a bottom drawer replays the run on a read-only canvas and lists, step by step, the nodes reached and who each one goes to.
+
+![Flow simulation](/flow/simulation.png)
+
+- **No side effects**: nothing is written, nobody is notified, no callback runs
+- **Everyone asked is taken to agree**; custom nodes and sub-flows have side effects, so they are not run but taken to pass; approvers known only at run time (self-select, assigned by another node) are listed as candidates
+- **The engine's own decisions**: branch matching, approver resolution and skip rules call the engine's own code, so a simulation cannot drift from a real run
+
+A simulation ends in one of three outcomes:
+
+| Status | Meaning |
+| --- | --- |
+| `FINISH` | Reaches the end |
+| `TERMINATED` | Terminates at a failing node, e.g. an approval node that resolves to nobody |
+| `PENDING` | Stops at a gateway none of whose branches matches and stays pending |
+
+The endpoint is `POST /erupt-api/flow/simulate` (flow management menu permission required) with the body `{erupt, rule, data, initiator}`: `rule` is the node rule from the start node, `data` needs only the fields the conditions read, and `initiator` is the initiator's user id, the caller when left out.
+
+Node cards in the designer now say in words what their node does (who it goes to, how it is decided, what a branch requires), and gateways explain how their branches are taken:
+
+| Gateway | Branches taken |
+| --- | --- |
+| Exclusive | Conditions are checked in order; only the first branch that matches is taken |
+| Inclusive | Every branch that matches is taken at once; the flow goes on when all of them finish |
+| Parallel | Every path is taken at once; the flow goes on when all of them finish |
+
+A default branch reads "Taken when no other branch matches".
+
+:::warning Fix: parallel gateways no longer stall
+The paths of a parallel gateway, as the designer draws them, carry no condition, and the engine used to read "no condition" as "does not match": a flow reaching a parallel gateway started no path and stayed pending for good. As of 2.5.0 parallel paths without a condition are all taken.
+:::
+
+## Approval Timeout <Badge type="tip" text="v2.5.0+" />
+
+For an approval node with a timeout, 2.5.0 corrects three things:
+
+- **The clock starts on arrival at the node**: it used to start at the launch of the instance, so a node late in a flow expired the moment it was reached. `approvalTimeoutHours` now counts from the node's record, written on first arrival and written again after a rollback brings the flow back
+- **Every pending task is decided**: on expiry all tasks of the node still pending are passed or rejected together (task type `TIMEOUT_AUTO_PASS` / `TIMEOUT_AUTO_REJECT`), so the other approvers of a counter-sign or or-sign node, and tasks handed on by add-sign or transfer, are no longer left behind
+- **An automatic rejection is a rejection**: the instance ends `REJECTED`, `FlowProxy.onReject` is called and the initiator is told the request was rejected because the node was not approved in time. It used to end a pending instance, which the engine finished as approved — applying the held-back table change
+
+## Approval Center <Badge type="tip" text="v2.5.0+" />
+
+The approval page is redrawn: an inbox on the left (its width dragged and remembered) with the views Todo / Done / CC Me / Created as tabs, each with its count, and the detail on the right — a facts band, the form, a side rail (records as a timeline, comments, data changes) and the actions; a narrow window stacks the rail below.
+
+![Approval Center](/flow/approval-center.png)
+
+| Feature | Description |
+| --- | --- |
+| Keyword search | Search by instance number, form content or the initiator's name, in all four views; backed by `ApprovalQuery.keyword` in the approval list query |
+| Waiting time | A to-do shows how long it has waited, from the list row's `taskCreateTime` (when the task reached its assignee) |
+| Batch decisions | In batch mode, tick several to-dos and agree to or reject them one after another with the same opinion; the page then says how many went through. A to-do that needs a signature or must assign people for a later node, and a task of a handling node, is decided on its own |
+| Recent opinions | The approve / reject dialogs offer the opinions written lately (up to 6, kept in the browser) |
+| Shortcuts | `J` / `K` or the `↓` / `↑` keys walk the list (not while a field has the keyboard) |
+| Next to-do | The next to-do takes the place of the one just handled |
+
+## Efficiency Metrics <Badge type="tip" text="v2.5.0+" />
+
+erupt-flow ships two cubes for [erupt-cube](/en/modules/pro/erupt-cube), both restricted to the tenant of the signed-in user. 2.5.0 adds efficiency figures to them:
+
+| Cube | New dimensions / measures |
+| --- | --- |
+| `Erupt Flow Instance` | Dimension `Action` (the table operation that launched the instance); measures `Withdrawn Count`, `Terminated Count`, `Avg Duration Hours` / `Max Duration Hours` (launch to end), `Finish Rate` (approved among the instances that ended), `Reject Rate` (rejected among the instances that ended) |
+| `Erupt Flow Approval` (approval tasks) | Measures `Transfer Count`, `Timeout Count`, `Avg Handling Hours` / `Max Handling Hours` (how long a task waited for its assignee — grouped by node it is the bottleneck of a flow, by assignee the pace of a person), `Approval Rate` (agreed among the decided tasks), `Timeout Rate` (decided by a timeout among the decided tasks) |
+
+Durations are stored in seconds first, so a cube only averages a plain number and works on any database:
+
+- `EruptFlowInstance.durationSeconds`: seconds from launch to the end, whatever the outcome
+- `EruptFlowInstanceApprovalTask.handleSeconds`: seconds from a task's arrival to its decision; a task born complete (a copy, a withdrawal) never waited and has none
+
+Both are filled by an entity listener on every path that ends an instance or decides a task. Rows written before the columns existed have no value and stay out of the averages. Also fixed: the instance cube counted `Reject Count` on the status `REJECT`, which no instance ever has, so it was always 0; it now counts `REJECTED`.
+
+## AI Tools <Badge type="tip" text="v2.5.0+" />
+
+The flow tables are not erupt models, so the generic model tools of the AI never reach them. erupt-flow 2.5.0 ships `FlowTools` (`@AiToolbox`); with [erupt-ai](/en/modules/erupt-ai/tools) the AI assistant can read and decide approvals on behalf of the current user:
+
+| Tool | What it does |
+| --- | --- |
+| `flowMyTasks` | Lists the current user's approval work: `view` is `TODO` (waiting for my decision) / `DONE` (I agreed) / `CC` (copied to me) / `CREATED` (I launched); filters by flow id and instance number; page size 20 by default, 100 at most |
+| `flowInstanceDetail` | Reads an instance by its number: status, every task with who holds it and what they decided, progress node by node, and the form under approval |
+| `flowApprove` | Agrees to an approval task held by the current user, with an optional comment |
+| `flowReject` | Refuses an approval task held by the current user (a reason is required and shown to the initiator); the flow ends rejected |
+
+- The tools call the same endpoints the approval page calls, so who may read an instance and who may decide a task are checked where they always are; a decision also requires the approval menu
+- A form model that opted out of AI with `@Power(ai = false)` stays closed: its form is not shown and no decision is taken on it
+- The agent receives a summary instead of the rule tree and the raw form
+- `langchain4j-core` is an optional dependency, for the annotations only; without erupt-ai the module runs unchanged
 
 ## Flex Nodes <Badge type="tip" text="v2.1.0+" />
 

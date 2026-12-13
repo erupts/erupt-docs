@@ -22,7 +22,7 @@ Auto configuration announces the module to the frontend through `registerProp("e
 
 ![Share link list](/share/share-list.png)
 
-**System Management → Share Link**: one row is one link. Type and target are fixed once saved; every other field may be changed at any time:
+**Integrations → Share Link**: one row is one link. Type and target are fixed once saved; every other field may be changed at any time:
 
 | Field | Description | Default |
 | --- | --- | --- |

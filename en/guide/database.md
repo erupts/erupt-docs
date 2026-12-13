@@ -99,6 +99,10 @@ spring:
     database: h2
 ```
 
+:::tip Identifiers quoted automatically (v2.5.0+)
+H2 2.x reserves column names such as `VALUE`, so unquoted `e_upms_menu.value` cannot be created and erupt fails to start. Since 2.5.0, when `spring.jpa.properties.hibernate.globally_quoted_identifiers` is left unset, erupt turns identifier quoting on for H2 alone; other databases keep Hibernate's default, so schemas created unquoted are still found. An explicit setting always wins.
+:::
+
 ## DB2
 
 ```yaml

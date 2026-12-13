@@ -65,7 +65,7 @@ If your entity extends `xyz.erupt.jpa.model.BaseModel`, the `id` primary key is 
 
 <img src="/getting-started/menu-bind.gif" width="900">
 
-How to bind: log in, go to **System Management → Menu Management**, click *Add*, set the **menu type** to `Table`, the **type value** to `Simple`, save and refresh — the menu is now accessible.
+How to bind: log in, go to **System management → Menu maintenance**, click *Add*, set the **menu type** to `Table view`, the **type value** to `Simple`, save and refresh — the menu is now accessible.
 
 The database schema and column comments are **generated automatically**:
 

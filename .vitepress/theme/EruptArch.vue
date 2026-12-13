@@ -92,18 +92,18 @@ const dict = {
             {
                 num: 'L9', color: 'purple', title: 'UI 体验层', sub: 'Angular 前端 · 开箱即用 · 零前端代码',
                 groups: [
-                    { title: '外观', chips: [gd('7 套皮肤 默认 / Brutalist / Liquid Glass / Workspace / Classic / Material / Terminal', 'ui#外观'), gd('浅色 / 深色 / 跟随系统', 'ui'), gd('16 色主题 + 自定义取色', 'ui'), gd('紧凑模式', 'ui'), gd('登录页 5 种布局', 'ui#登录页布局'), gd('外观锁定 customizable', 'ui#外观'), md('1992 个图标', 'erupt-web'), gd('色弱 / 灰度模式', 'ui')] },
-                    { title: '导航', chips: [gd('菜单模式 6 种 单列 / 分组 / 双列 / 分栏 / 顶部', 'ui#导航'), gd('多标签页', 'ui'), gd('面包屑', 'ui'), gd('菜单搜索', 'ui'), gd('侧栏按模块分组', 'ui'), md('模块中心', 'erupt-upms/menu'), gd('侧栏 / 树面板拖拽伸缩', 'ui'), gd('帮助入口', 'ui')] },
-                    { title: '交互', chips: [gd('表单面板 居中 / 侧栏 / 全屏', 'ui#表单面板'), gd('可拖拽弹窗 / 可调宽抽屉', 'ui'), ad('后端触发前端消息 / 弹窗', 'frontend-notify'), md('通知中心', 'erupt-notice'), md('记录评论 @提及', 'erupt-comment'), md('记录历史 / 回收站', 'erupt-revision'), md('文件中心', 'erupt-file-center'), gd('锁屏 / 个人资料', 'ui#锁屏与个人资料'), gd('全屏水印', 'configuration'), gd('全屏模式', 'ui')] },
+                    { title: '外观', chips: [gd('8 套皮肤 默认 / Classic / Workspace / Polaris / Neon / Liquid Glass / Brutalist / Terminal', 'ui#外观'), gd('浅色 / 深色 / 跟随系统', 'ui'), gd('16 色主题 + 自定义取色', 'ui'), gd('紧凑模式', 'ui'), gd('登录页 5 种布局', 'ui#登录页布局'), gd('外观锁定 customizable', 'ui#外观'), md('1992 个图标', 'erupt-web'), gd('色弱 / 灰度模式', 'ui')] },
+                    { title: '导航', chips: [gd('菜单模式 6 种 单列 / 分组 / 双列 / 分栏 / 顶部', 'ui#导航'), gd('多标签页', 'ui'), gd('面包屑', 'ui'), gd('菜单搜索', 'ui'), gd('侧栏按模块分组', 'ui'), md('模块中心', 'erupt-upms/menu'), md('标签页菜单 TABS', 'erupt-upms/menu#标签页菜单-tabs'), gd('命令面板', 'ui#命令面板'), md('站点设置', 'erupt-upms/site-setting'), gd('侧栏 / 树面板拖拽伸缩', 'ui'), gd('帮助入口', 'ui')] },
+                    { title: '交互', chips: [gd('表单面板 居中 / 侧栏 / 全屏', 'ui#表单面板'), gd('可拖拽弹窗 / 可调宽抽屉', 'ui'), ad('后端触发前端消息 / 弹窗', 'frontend-notify'), md('通知中心', 'erupt-notice'), md('记录评论 @提及', 'erupt-comment'), md('记录历史 / 回收站', 'erupt-revision'), md('文件中心', 'erupt-file-center'), md('页面反馈 圈选元素', 'erupt-feedback'), gd('会话过期原地重新登录', 'ui#会话过期后原地重新登录'), gd('锁屏 / 个人资料', 'ui#锁屏与个人资料'), gd('全屏水印', 'configuration'), gd('全屏模式', 'ui')] },
                     { title: '终端与接入', chips: [gd('移动端自适应', 'ui'), ad('12 种语言', 'i18n'), gd('RTL 布局', 'ui'), gd('桌面应用 PWA', 'pwa'), ad('自定义登录页', 'auth#自定义登录页'), md('微前端容器', 'erupt-upms'), ad('前后端分离', 'separation')] },
                 ],
             },
             {
                 num: 'L8', color: 'cyan', title: '视图层', sub: '同一模型 · 多种视图 · 顶部一键切换',
                 groups: [
-                    { title: '视图类型', chips: [an('表格', 'view'), an('树', 'tree'), an('左树右表', 'link-tree'), an('看板', 'vis-board'), an('日历', 'vis-calendar'), an('卡片', 'vis-card'), an('甘特图', 'vis-gantt'), an('时间线', 'vis-timeline'), an('地图', 'vis-map'), an('指标图表', 'vis-cube'), an('分组表格', 'vis'), an('数据钻取', 'drill')] },
-                    { title: '表格能力', chips: [an('单元格编辑 / 批量编辑', 'power'), an('列统计 @View(statistic)', 'view'), an('拖拽排序', 'drag-sort'), an('自定义行操作', 'row-operation'), an('多级表头 @View(group)', 'view#group-多级表头'), gd('列显隐 / 固定 / 拖拽排序', 'ui'), gd('多字段排序', 'ui'), an('搜索操作符切换', 'search'), ad('合计行', 'extra-row'), gd('自动刷新', 'ui'), gd('一键复制行', 'ui'), gd('按模型记忆偏好', 'ui')] },
-                    { title: '表单', chips: [an('分步表单', 'form-steps'), ad('表单视图 FormView', 'form-view'), gd('表单面板 翻页 / 深链', 'ui#表单面板'), an('字段联动 OnChange', 'on-change'), an('动态显隐 @IfRender', 'if-render')] },
+                    { title: '视图类型', chips: [an('表格', 'view'), an('树', 'tree'), an('左树右表', 'link-tree'), an('看板', 'vis-board'), an('日历', 'vis-calendar'), an('卡片', 'vis-card'), an('甘特图', 'vis-gantt'), an('时间线', 'vis-timeline'), an('地图', 'vis-map'), an('指标图表', 'vis-cube'), an('表格视图 SHEET', 'vis-sheet'), an('矩阵 MATRIX', 'vis-matrix'), an('分组表格', 'vis'), an('数据钻取', 'drill')] },
+                    { title: '表格能力', chips: [an('单元格编辑 / 批量编辑', 'power'), an('保存的视图 / 视图布局', 'vis#保存的视图'), gd('三档行密度', 'ui#行高与密度'), an('列统计 @View(statistic)', 'view'), an('拖拽排序', 'drag-sort'), an('自定义行操作', 'row-operation'), an('多级表头 @View(group)', 'view#group-多级表头'), gd('列显隐 / 固定 / 拖拽排序', 'ui'), gd('多字段排序', 'ui'), an('搜索操作符切换', 'search'), ad('合计行', 'extra-row'), gd('自动刷新', 'ui'), gd('一键复制行', 'ui'), gd('按模型记忆偏好', 'ui')] },
+                    { title: '表单', chips: [an('分步表单', 'form-steps'), an('字段跨列 colSpan', 'edit#colspan-跨列'), ad('表单视图 FormView', 'form-view'), gd('表单面板 翻页 / 深链', 'ui#表单面板'), an('字段联动 OnChange', 'on-change'), an('动态显隐 @IfRender', 'if-render')] },
                     { title: '输出与页面', chips: [ad('Excel 导入导出', 'data-proxy-excel'), md('打印布局', 'erupt-print'), md('SQL 报表图表', 'erupt-report/'), md('TPL 自定义页面', 'erupt-tpl'), md('AI Canvas 一句话生成页面', 'erupt-ai-canvas')] },
                 ],
             },
@@ -122,7 +122,7 @@ const dict = {
                 groups: [
                     { title: '类级注解', chips: [an('@Erupt', 'erupt'), an('@Power', 'power'), an('@RowOperation', 'row-operation'), an('@Drill', 'drill'), an('@Filter', 'filter'), an('@OrderBy', 'order-by'), an('@Tree maxLevel', 'tree'), an('@LinkTree', 'link-tree'), an('@Layout', 'layout'), an('@DragSort', 'drag-sort'), an('@Vis', 'vis'), an('@EruptScope', 'erupt-scope'), an('@FormSteps', 'form-steps'), an('@Tpl', 'tpl')] },
                     { title: '字段级注解', chips: [an('@EruptField', 'erupt-field'), an('@View', 'view'), an('@Edit', 'edit'), an('@Search', 'search'), an('@Dynamic', 'dynamic'), an('@IfRender', 'if-render'), an('@OnChange', 'on-change')] },
-                    { title: '入口与扩展', chips: [an('@EruptScan', 'erupt-scan'), ad('注解二次扩展', 'extend'), ad('虚拟字段', 'virtual-field'), ad('逻辑删除', 'soft-delete'), ad('热构建 无需重启', 'hot-build'), md('SaaS 多租户 PRO', 'pro/erupt-tenant/')] },
+                    { title: '入口与扩展', chips: [an('@EruptScan', 'erupt-scan'), ad('注解二次扩展', 'extend'), ad('虚拟字段', 'virtual-field'), ad('逻辑删除', 'soft-delete'), ad('热构建 无需重启', 'hot-build'), md('运行时扩展字段 @EruptExtensible', 'erupt-designer#extend-mode'), md('SaaS 多租户 PRO', 'pro/erupt-tenant/')] },
                     { title: '建模工具', chips: [md('Designer 运行时拖拽建模', 'erupt-designer'), md('Generator 从数据库导入生成实体', 'erupt-generator#从数据库导入'), md('Atlas 模型图谱 / 血缘 / 使用方', 'erupt-atlas'), md('EZDML 建模', 'third-party/ezdml')] },
                 ],
             },
@@ -164,6 +164,7 @@ const dict = {
                             md('登录日志 / 操作日志', 'erupt-upms'), ad('Open API appid + secret', 'open-api'),
                             md('MCP Bearer 鉴权', 'erupt-ai/'), md('AI 调用审计', 'erupt-ai/'), gd('全屏水印防截图', 'configuration'),
                             md('多租户 @TenantId 共享表', 'erupt-upms'), md('多租户数据隔离 PRO', 'pro/erupt-tenant/'),
+                            ad('字段级 / 行级权限扩展点', 'auth#field-row-power'), md('分级管理员 / 登录策略 LoginPolicy', 'erupt-upms/user'), md('维护模式 / 只读模式', 'erupt-upms/site-setting'), md('IAM 通行密钥 / 目录同步 / SCIM PRO', 'pro/erupt-iam/'),
                         ],
                     },
                 ],
@@ -213,11 +214,11 @@ const dict = {
             },
             {
                 title: '工具', count: 23, color: 'green',
-                chips: [md('SSO', 'erupt-sso'), md('Comment', 'erupt-comment'), md('Share', 'erupt-share'), md('Webhook', 'erupt-webhook'), md('Config', 'erupt-config'), md('Revision', 'erupt-revision'), md('File Center', 'erupt-file-center'), md('Node Lite', 'cloud-node-lite'), md('SDK', 'erupt-sdk/'), md('Terminal', 'erupt-terminal'), md('Remote', 'erupt-remote'), md('Atlas', 'erupt-atlas'), md('WebSocket', 'erupt-websocket'), md('Generator', 'erupt-generator'), md('Job', 'erupt-job'), md('Notice', 'erupt-notice'), md('Monitor', 'erupt-monitor'), md('Magic-API', 'erupt-magic-api'), md('Print', 'erupt-print'), md('Report', 'erupt-report/'), md('Cloud', 'erupt-cloud'), md('Cloud Server', 'cloud-server'), md('Cloud Node', 'cloud-node')],
+                chips: [md('SSO', 'erupt-sso'), md('Comment', 'erupt-comment'), md('Share', 'erupt-share'), md('Webhook', 'erupt-webhook'), md('Config', 'erupt-config'), md('Revision', 'erupt-revision'), md('File Center', 'erupt-file-center'), md('Feedback', 'erupt-feedback'), md('Node Lite', 'cloud-node-lite'), md('SDK', 'erupt-sdk/'), md('Terminal', 'erupt-terminal'), md('Remote', 'erupt-remote'), md('Atlas', 'erupt-atlas'), md('WebSocket', 'erupt-websocket'), md('Generator', 'erupt-generator'), md('Job', 'erupt-job'), md('Notice', 'erupt-notice'), md('Monitor', 'erupt-monitor'), md('Magic-API', 'erupt-magic-api'), md('Print', 'erupt-print'), md('Report', 'erupt-report/'), md('Cloud', 'erupt-cloud'), md('Cloud Server', 'cloud-server'), md('Cloud Node', 'cloud-node')],
             },
             {
                 title: 'PRO', count: 3, color: 'amber',
-                chips: [md('Flow 流程引擎', 'pro/erupt-flow/'), md('Tenant 多租户', 'pro/erupt-tenant/'), md('Cube 指标平台', 'pro/erupt-cube')],
+                chips: [md('Flow 流程引擎', 'pro/erupt-flow/'), md('Tenant 多租户', 'pro/erupt-tenant/'), md('Cube 指标平台', 'pro/erupt-cube'), md('IAM 身份与访问', 'pro/erupt-iam/')],
             },
             {
                 title: '开源应用', count: 6, color: 'coral',
@@ -277,18 +278,18 @@ const dict = {
             {
                 num: 'L9', color: 'purple', title: 'UI Layer', sub: 'Angular frontend · zero frontend code',
                 groups: [
-                    { title: 'Appearance', chips: [gd('7 skins: Default / Brutalist / Liquid Glass / Workspace / Classic / Material / Terminal', 'ui#appearance'), gd('Light / Dark / System', 'ui'), gd('16 theme colors + custom picker', 'ui'), gd('Compact mode', 'ui'), gd('5 login page layouts', 'ui#login-page-layouts'), gd('Lockable appearance', 'ui#appearance'), md('1,992 icons', 'erupt-web'), gd('Color-weak / grayscale mode', 'ui')] },
-                    { title: 'Navigation', chips: [gd('6 menu modes: sidebar / group / dual / split / top', 'ui#navigation'), gd('Multi-tab pages', 'ui'), gd('Breadcrumb', 'ui'), gd('Menu search', 'ui'), gd('Sidebar sections by module', 'ui'), md('Module center', 'erupt-upms/menu'), gd('Resizable sidebar / tree panel', 'ui'), gd('Help entry', 'ui')] },
-                    { title: 'Interaction', chips: [gd('Form panel: center / side / fullscreen', 'ui#form-panel'), gd('Draggable modals / resizable drawers', 'ui'), ad('Backend-triggered messages / modals', 'frontend-notify'), md('Notification center', 'erupt-notice'), md('Record comments with @mentions', 'erupt-comment'), md('Record history / recycle bin', 'erupt-revision'), md('File center', 'erupt-file-center'), gd('Lock screen / profile', 'ui#lock-screen-and-profile'), gd('Full-screen watermark', 'configuration'), gd('Full-screen mode', 'ui')] },
+                    { title: 'Appearance', chips: [gd('8 skins: Default / Classic / Workspace / Polaris / Neon / Liquid Glass / Brutalist / Terminal', 'ui#appearance'), gd('Light / Dark / System', 'ui'), gd('16 theme colors + custom picker', 'ui'), gd('Compact mode', 'ui'), gd('5 login page layouts', 'ui#login-page-layouts'), gd('Lockable appearance', 'ui#appearance'), md('1,992 icons', 'erupt-web'), gd('Color-weak / grayscale mode', 'ui')] },
+                    { title: 'Navigation', chips: [gd('6 menu modes: sidebar / group / dual / split / top', 'ui#navigation'), gd('Multi-tab pages', 'ui'), gd('Breadcrumb', 'ui'), gd('Menu search', 'ui'), gd('Sidebar sections by module', 'ui'), md('Module center', 'erupt-upms/menu'), md('TABS page menus', 'erupt-upms/menu#tab-page-menus-tabs'), gd('Command palette', 'ui#command-palette'), md('Site settings', 'erupt-upms/site-setting'), gd('Resizable sidebar / tree panel', 'ui'), gd('Help entry', 'ui')] },
+                    { title: 'Interaction', chips: [gd('Form panel: center / side / fullscreen', 'ui#form-panel'), gd('Draggable modals / resizable drawers', 'ui'), ad('Backend-triggered messages / modals', 'frontend-notify'), md('Notification center', 'erupt-notice'), md('Record comments with @mentions', 'erupt-comment'), md('Record history / recycle bin', 'erupt-revision'), md('File center', 'erupt-file-center'), md('Page feedback', 'erupt-feedback'), gd('Sign back in over the page', 'ui#sign-back-in-when-the-session-expires'), gd('Lock screen / profile', 'ui#lock-screen-and-profile'), gd('Full-screen watermark', 'configuration'), gd('Full-screen mode', 'ui')] },
                     { title: 'Devices & access', chips: [gd('Mobile responsive', 'ui'), ad('12 languages', 'i18n'), gd('RTL layout', 'ui'), gd('Desktop app (PWA)', 'pwa'), ad('Custom login page', 'auth#custom-login-page'), md('Micro-frontend container', 'erupt-upms'), ad('Frontend / backend separation', 'separation')] },
                 ],
             },
             {
                 num: 'L8', color: 'cyan', title: 'View Layer', sub: 'One model · many views · switch at the top',
                 groups: [
-                    { title: 'View types', chips: [an('Table', 'view'), an('Tree', 'tree'), an('Tree + Table', 'link-tree'), an('Board', 'vis-board'), an('Calendar', 'vis-calendar'), an('Card', 'vis-card'), an('Gantt', 'vis-gantt'), an('Timeline', 'vis-timeline'), an('Map', 'vis-map'), an('Cube charts', 'vis-cube'), an('Grouped table', 'vis'), an('Drill-down', 'drill')] },
-                    { title: 'Table features', chips: [an('Cell / batch editing', 'power'), an('Column statistics @View(statistic)', 'view'), an('Drag sort', 'drag-sort'), an('Custom row operations', 'row-operation'), an('Multi-level headers @View(group)', 'view#group-multi-level-headers'), gd('Column show / pin / reorder', 'ui'), gd('Multi-field sort', 'ui'), an('Switchable search operators', 'search'), ad('Summary rows', 'extra-row'), gd('Auto refresh', 'ui'), gd('Copy row', 'ui'), gd('Per-model remembered prefs', 'ui')] },
-                    { title: 'Forms', chips: [an('Step form', 'form-steps'), ad('FormView', 'form-view'), gd('Form panel: paging / deep links', 'ui#form-panel'), an('Field linkage OnChange', 'on-change'), an('Conditional render @IfRender', 'if-render')] },
+                    { title: 'View types', chips: [an('Table', 'view'), an('Tree', 'tree'), an('Tree + Table', 'link-tree'), an('Board', 'vis-board'), an('Calendar', 'vis-calendar'), an('Card', 'vis-card'), an('Gantt', 'vis-gantt'), an('Timeline', 'vis-timeline'), an('Sheet', 'vis-sheet'), an('Matrix', 'vis-matrix'), an('Map', 'vis-map'), an('Cube charts', 'vis-cube'), an('Grouped table', 'vis'), an('Drill-down', 'drill')] },
+                    { title: 'Table features', chips: [an('Cell / batch editing', 'power'), an('Saved views with layouts', 'vis#saved-views'), gd('Three row densities', 'ui#row-height-and-density'), an('Column statistics @View(statistic)', 'view'), an('Drag sort', 'drag-sort'), an('Custom row operations', 'row-operation'), an('Multi-level headers @View(group)', 'view#group-multi-level-headers'), gd('Column show / pin / reorder', 'ui'), gd('Multi-field sort', 'ui'), an('Switchable search operators', 'search'), ad('Summary rows', 'extra-row'), gd('Auto refresh', 'ui'), gd('Copy row', 'ui'), gd('Per-model remembered prefs', 'ui')] },
+                    { title: 'Forms', chips: [an('Step form', 'form-steps'), an('Field column span colSpan', 'edit#colspan-column-span'), ad('FormView', 'form-view'), gd('Form panel: paging / deep links', 'ui#form-panel'), an('Field linkage OnChange', 'on-change'), an('Conditional render @IfRender', 'if-render')] },
                     { title: 'Output & pages', chips: [ad('Excel import / export', 'data-proxy-excel'), md('Print layouts', 'erupt-print'), md('SQL reports & charts', 'erupt-report/'), md('TPL custom pages', 'erupt-tpl'), md('AI Canvas one-line pages', 'erupt-ai-canvas')] },
                 ],
             },
@@ -307,7 +308,7 @@ const dict = {
                 groups: [
                     { title: 'Class-level', chips: [an('@Erupt', 'erupt'), an('@Power', 'power'), an('@RowOperation', 'row-operation'), an('@Drill', 'drill'), an('@Filter', 'filter'), an('@OrderBy', 'order-by'), an('@Tree maxLevel', 'tree'), an('@LinkTree', 'link-tree'), an('@Layout', 'layout'), an('@DragSort', 'drag-sort'), an('@Vis', 'vis'), an('@EruptScope', 'erupt-scope'), an('@FormSteps', 'form-steps'), an('@Tpl', 'tpl')] },
                     { title: 'Field-level', chips: [an('@EruptField', 'erupt-field'), an('@View', 'view'), an('@Edit', 'edit'), an('@Search', 'search'), an('@Dynamic', 'dynamic'), an('@IfRender', 'if-render'), an('@OnChange', 'on-change')] },
-                    { title: 'Entry & extension', chips: [an('@EruptScan', 'erupt-scan'), ad('Extend annotations', 'extend'), ad('Virtual fields', 'virtual-field'), ad('Soft delete', 'soft-delete'), ad('Hot build, no restart', 'hot-build'), md('SaaS multi-tenant PRO', 'pro/erupt-tenant/')] },
+                    { title: 'Entry & extension', chips: [an('@EruptScan', 'erupt-scan'), ad('Extend annotations', 'extend'), ad('Virtual fields', 'virtual-field'), ad('Soft delete', 'soft-delete'), ad('Hot build, no restart', 'hot-build'), md('Runtime fields @EruptExtensible', 'erupt-designer#extend-mode'), md('SaaS multi-tenant PRO', 'pro/erupt-tenant/')] },
                     { title: 'Modeling tools', chips: [md('Designer: drag-and-drop modeling at runtime', 'erupt-designer'), md('Generator: entities from a database', 'erupt-generator#import-from-database'), md('Atlas: model graph / lineage / used-by', 'erupt-atlas'), md('EZDML modeling', 'third-party/ezdml')] },
                 ],
             },
@@ -349,6 +350,7 @@ const dict = {
                             md('Login log / operation log', 'erupt-upms'), ad('Open API appid + secret', 'open-api'),
                             md('MCP Bearer auth', 'erupt-ai/'), md('AI call audit', 'erupt-ai/'), gd('Watermark against screenshots', 'configuration'),
                             md('Multi-tenant @TenantId shared tables', 'erupt-upms'), md('Tenant data isolation PRO', 'pro/erupt-tenant/'),
+                            ad('Field / row permission extension points', 'auth#field-row-power'), md('Delegated admins / LoginPolicy', 'erupt-upms/user'), md('Maintenance / read-only mode', 'erupt-upms/site-setting'), md('IAM: passkeys / directory sync / SCIM PRO', 'pro/erupt-iam/'),
                         ],
                     },
                 ],
@@ -398,11 +400,11 @@ const dict = {
             },
             {
                 title: 'Tools', count: 23, color: 'green',
-                chips: [md('SSO', 'erupt-sso'), md('Comment', 'erupt-comment'), md('Share', 'erupt-share'), md('Webhook', 'erupt-webhook'), md('Config', 'erupt-config'), md('Revision', 'erupt-revision'), md('File Center', 'erupt-file-center'), md('Node Lite', 'cloud-node-lite'), md('SDK', 'erupt-sdk/'), md('Terminal', 'erupt-terminal'), md('Remote', 'erupt-remote'), md('Atlas', 'erupt-atlas'), md('WebSocket', 'erupt-websocket'), md('Generator', 'erupt-generator'), md('Job', 'erupt-job'), md('Notice', 'erupt-notice'), md('Monitor', 'erupt-monitor'), md('Magic-API', 'erupt-magic-api'), md('Print', 'erupt-print'), md('Report', 'erupt-report/'), md('Cloud', 'erupt-cloud'), md('Cloud Server', 'cloud-server'), md('Cloud Node', 'cloud-node')],
+                chips: [md('SSO', 'erupt-sso'), md('Comment', 'erupt-comment'), md('Share', 'erupt-share'), md('Webhook', 'erupt-webhook'), md('Config', 'erupt-config'), md('Revision', 'erupt-revision'), md('File Center', 'erupt-file-center'), md('Feedback', 'erupt-feedback'), md('Node Lite', 'cloud-node-lite'), md('SDK', 'erupt-sdk/'), md('Terminal', 'erupt-terminal'), md('Remote', 'erupt-remote'), md('Atlas', 'erupt-atlas'), md('WebSocket', 'erupt-websocket'), md('Generator', 'erupt-generator'), md('Job', 'erupt-job'), md('Notice', 'erupt-notice'), md('Monitor', 'erupt-monitor'), md('Magic-API', 'erupt-magic-api'), md('Print', 'erupt-print'), md('Report', 'erupt-report/'), md('Cloud', 'erupt-cloud'), md('Cloud Server', 'cloud-server'), md('Cloud Node', 'cloud-node')],
             },
             {
                 title: 'PRO', count: 3, color: 'amber',
-                chips: [md('Flow engine', 'pro/erupt-flow/'), md('Tenant multi-tenancy', 'pro/erupt-tenant/'), md('Cube metrics', 'pro/erupt-cube')],
+                chips: [md('Flow engine', 'pro/erupt-flow/'), md('Tenant multi-tenancy', 'pro/erupt-tenant/'), md('Cube metrics', 'pro/erupt-cube'), md('IAM identity & access', 'pro/erupt-iam/')],
             },
             {
                 title: 'Apps', count: 6, color: 'coral',

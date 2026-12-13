@@ -12,6 +12,8 @@ One record per successful login:
 | IP Address / IP Source | Resolved to "Country \| Province \| City \| ISP" |
 | OS / Browser / Device Type | Parsed from the User-Agent |
 
+![Login log](/upms/login-log.png)
+
 IP geolocation uses the bundled offline ip2region database, on by default with no network access. Point `erupt.upms.ip2region.path` at a newer xdb file, or set `enable: false` to skip lookups.
 
 ## Operation Log
@@ -27,6 +29,8 @@ Records every data write by a user, plus any API annotated with `@EruptRecordOpe
 | Is Success / Error Info | On failure the stack trace is saved (truncated to 4000 characters) |
 | Req Time | Milliseconds, sortable, for spotting slow operations |
 | URL / Method | |
+
+![Operation log](/upms/operate-log.png)
 
 Operation types recorded by default:
 

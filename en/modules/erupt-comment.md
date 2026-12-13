@@ -77,7 +77,7 @@ The frontend then hides the entry, and the add endpoint refuses writes as well. 
 
 ## Managing comment records
 
-**System Management → Record Comment** is the administrative view of every comment, for auditing and cleanup:
+**Audit & Logs → Record Comment** is the administrative view of every comment, for auditing and cleanup:
 
 | Column | Description |
 | --- | --- |

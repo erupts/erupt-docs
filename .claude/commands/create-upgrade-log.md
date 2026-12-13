@@ -10,17 +10,20 @@
 |------------------|-----------|---------------------------------|
 | `erupt`（后端）      | `develop` | 核心功能、API 变更                     |
 | `erupt-web`（前端）  | `develop` | UI 交互、前端修复                      |
-| `erupt-site`（官网） | `master`  | 功能描述参考、新模块确认                    |
+| `erupt-site`（官网） | `master`  | 功能描述参考、新模块确认；发版后同步新增 / 调整产品页（步骤 12） |
 | `erupt-cube`     | `master`  | 核心功能、API 变更、BUG 修复              |
-| `erupt-flow`     | `master`  | 核心功能、API 变更、BUG 修               |
-| `erupt-flow`     | `master`  | 核心功能、API 变更、BUG 修               |
-| `erupt-start`    | `master`  | 快速下载 erupt 项目，需要更新对应版本号与最新的项目结构 |
+| `erupt-flow`     | `master`  | 核心功能、API 变更、BUG 修复              |
+| `erupt-iam`      | `master`  | 商业模块（身份与访问），核心功能、API 变更、BUG 修复 |
+| `erupt-start`    | `main`    | 快速下载 erupt 项目，需要更新对应版本号与最新的项目结构（步骤 11） |
+| `erupt-demo`     | `master`  | 截图环境：本地启动后由 erupt-web dev（`localhost:4200`）代理访问（步骤 10） |
+
+仓库均位于 `/Users/yp.li/code/<仓库名>`。新增商业 / 开源模块仓库时补进此表。
 
 ## 执行步骤
 
 1. **确定起始时间**：读取 `/guide/changelog.md`，找到最新版本的发布日期，以该日期作为 `git log` 的 `--after` 参数。
 
-2. **拉取提交记录**：在三个仓库中分别执行：
+2. **拉取提交记录**：在上表每个仓库中分别执行（先 `git pull`）：
    ```bash
    git log --format="%h %ad %s" --date=short --after="<date>" <branch>
    ```
@@ -38,7 +41,12 @@
     - 每条值得链接的功能，附上文档链接：`[功能名](/path/to/doc#anchor)`
     - 检查对应文档页是否存在（`Glob` 或 `Read`）；**不存在则新建文档章节或文件**
     - 新功能文档优先追加到最相关的现有 `.md` 文件末尾，而非新建独立页面
-    - 新建页面时，同步在 `.vitepress/config.mts` 的对应 sidebar 组中添加条目
+    - 新建页面时，同步在 `.vitepress/config.mts` 的对应 sidebar 组中添加条目，并更新 `AGENTS.md` 中 `/modules/` 分组表
+    - **zh / en 双语同步**：每个新建或修改的文档页、每条 changelog / upgrade 内容都要两种语言各一份
+    - 新模块的文档路径以代码里写死的文档链接为准（例如 erupt-iam 代码指向 `modules/pro/erupt-iam/`，文档就建成 `pro/erupt-iam/index.md`），不要另起路径
+    - 顺带检查已有文档里被本版本改动影响的描述（菜单移动后的菜单路径、模块最低版本要求、被移除的皮肤 / 选项等），一并改掉
+    - 只属于某个模块配套能力的小功能不单列一条，合并进该模块的条目里一句话带过（如「运行时扩展字段」写进 erupt-iam 条目）
+    - 文档工作量大时可按主题拆给多个并行 sub agent 编写，但它们共享 `.vitepress/.temp`，最终必须由主流程自己跑一次 `yarn docs:build` 验证
 
 6. **识别数据库字段调整**：扫描各仓库 JPA 实体类的变更，凡是会改变表结构的提交都要产出 SQL：
    ```bash
@@ -108,10 +116,37 @@
    ```
     - 每条独占一行，条目间空一行
     - 语言：**中文**，一行内说完，聚焦用户可感知的变化
-    - 版本号不确定时，先询问用户
+    - 版本号与发布日期不确定时，先询问用户；发布日期可以是未来日期（如「下周一」），按实际发版日填写
+    - 版本块顶部用 `:::warning` 指向 `/guide/upgrade` 对应章节；🦞 新模块条目放最前，其后 🌟 / 🧩 / 🐞
+    - 插入新的 `### 数据库变更` 后，changelog 与 upgrade 中已有的 `#数据库变更-N` / `#database-changes-N` 锚点序号整体 +1，保证旧链接仍指向原版本
+    - 同时在 `/guide/upgrade.md` 新增 `## V x.x.x 升级指南` 章节（zh / en）：环境要求、升级步骤、破坏性 / 行为变更逐条说明、默认值变化、数据库变更摘要（链接 changelog 锚点）、检查清单
 
-8. **同步侧边栏**：若 `.vitepress/config.mts` 的 `/guide/` sidebar 中缺少 changelog 条目，补充进去。
-9. 更新架构图
+8. **同步侧边栏**：若 `.vitepress/config.mts` 的 `/guide/` sidebar 中缺少 changelog 条目，补充进去；新建的文档页也都要进 sidebar（zh / en），新功能可加 `<span class="VPBadge tip">new</span>`。
+
+9. **更新架构图**：`.vitepress/theme/EruptArch.vue`（zh / en 文案都在其中），为新能力 / 新模块补芯片，更新列表类芯片（如皮肤列表、视图类型），去掉已移除的项。
+
+10. **补真实截图**：新功能文档要配真实界面截图，不用示意图。
+    - 环境：本地 erupt-demo 已引入本版本全部模块，erupt-web `yarn start` 后访问 `http://localhost:4200`；登录用的测试账号由用户在对话里提供，不写进任何文件或回复
+    - 工具：在 scratchpad 里 `npm i playwright@1`，`chromium.launch({channel:'chrome'})` 驱动系统 Chrome；先登录一次保存 `storageState`，之后每张图复用
+    - 规格：视口 **1920×1080**（24 寸显示器效果），**界面语言英文**（`newContext({locale:'en-US'})`），zh / en 文档共用同一张图
+    - 截图前先整理 demo：站点设置里的标题 / Logo 文字 / 页脚改成正常名称（如 Erupt），关闭水印；不要往 demo 写入多余业务数据
+    - 需要交互才有内容的页面（先选模型、先选用户、点开单元格）要模拟操作后再截，空状态页面不要用
+    - 先拼一张缩略图总览快速检查，再逐张确认
+    - 存放：`public/<模块名>/xxx.png`，按章节插到对应文档（`![说明](/模块/xxx.png)`），替换旧图时确认没有其他页面引用
+    - 路由对照（erupt-web `erupt.util.ts` 的 `joinPath`）：table → `#/build/table/{值}`，sheet → `#/build/sheet/{值}`，tree → `#/build/tree/{值}`，form → `#/build/form/{值}`，tabs → `#/build/tabs/{code}`，cube → `#/cube/{值}`，bi → `#/bi/{值}`，router 菜单直接用菜单值（如 `/iam/access`、`/flow/approval`）；视图可带参数 `?vis=<code>`；菜单清单可通过监听 `/erupt-api/menu` 响应获取
+    - 皮肤截图：在 `addInitScript` 里给 localStorage 写入各皮肤 class 的 `"true"/"false"` 开关（键见 erupt-web `theme.util.ts` 的 `SKIN_CLASS`）
+
+11. **更新 erupt-start**（`/Users/yp.li/code/erupt-start`）：`index.html` 中 `ERUPT_VER` 改为新版本；新开源模块加模块卡片（`tag: 'NEW'`）并在 `viz.js` 补对应 `VIZ['erupt-xxx']` 动画；新商业模块加 PRO 卡片，`proUrl` 指向官网对应产品页（如 `#!/iam`），同样要补 `VIZ` 动画。每个模块卡片都必须有 VIZ，改完用 `node -e` 加载 `viz.js` 与 `MODULES` 对比，确认没有缺的。`nodes.js` 中的多语言框架版本与 erupt-cloud 无关，不要跟着改。
+
+12. **同步 erupt-site 官网**（`/Users/yp.li/code/erupt-site`，先读其 `AGENTS.md`，样式用 `erupt-blueprint` skill）：
+    - 新商业模块新建产品页 `page/<name>/`：路由、`productGroups`（`b: 'PRO'`）、`index.html` 脚本、`llms.txt`、`<noscript>` 摘要、`i18n.csv` 中英文案
+    - 已有产品页（flow、cube、pro、designer、data、home 等）按本版本 changelog 补新章节 / 更新列表与数量，不重写页面
+    - 截图复用 erupt-docs `public/` 下的真实截图，复制到 `images/`
+    - 文档链接用 `https://docs.erupt.xyz/{zh|en}/...`
+    - 用本地静态服务 + Playwright 截 zh / en 检查无缺失 key、无布局问题；`i18n.csv` 需保持可解析
+    - 新页面与页面调整互不重叠时可拆给两个并行 sub agent，共享文件（`i18n.csv`、`index.html`、`app.js`、`llms.txt`）要求编辑前重读、小范围 Edit
+
+13. **验证**：`yarn docs:build` 通过（会顺带同步 `public/openapi/erupt.json`，保留即可）；用脚本核对 changelog / upgrade 新章节里的每个链接与锚点在 `.vitepress/dist` 中真实存在（`ignoreDeadLinks: true`，构建不会报死链）。
 
 ## Emoji 约定
 
@@ -129,3 +164,6 @@
 - 贡献者 PR 合并后，格式参考：`感谢 [用户名](https://github.com/用户名) 贡献的代码`。
 - 破坏性变更（API 改动、配置重命名、数据库表变更）单独列为升级指南章节。
 - 数据库字段调整的 SQL 统一使用 MySQL 语法，参考步骤 6；无表结构变更的版本不写 `### 数据库变更` 小节。
+- 不是 `@Entity` 的配置类（如以 JSON 存在某张表里的设置）、测试模块里的模型不产生 SQL；只需在「新增表」中列出新表名。
+- 发现代码与文档不一致（如枚举 / 选项列表遗漏、i18n 缺失、命名不统一）时，在最终汇报里列给用户，不擅自改代码仓库。
+- 所有仓库的改动只留在工作区，**不要提交**；用户明确说「提交」后再按全局提交策略走。

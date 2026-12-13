@@ -51,6 +51,8 @@ erupt:
     message-delay: 30
     # Max sequential tool invocations per chat turn; the ReAct loop aborts beyond this, guarding against runaway tool-call loops
     max-sequential-tools-invocations: 30
+    # Name a new chat after its first message with a short extra model call (v2.5.0+, default true)
+    auto-title: true
 ```
 
 3. After startup, the **AI Manager** menu group is registered automatically: Language Model (LLM), Embedding Model, Connector (MCP), External Agent (A2A), Expert, AI Role and AI Chat — plus Skill once [erupt-ai-claw](/en/modules/erupt-ai-claw/) is added:

@@ -2,6 +2,109 @@
 
 本文档按版本说明 Erupt 升级时需要注意的事项，请按版本顺序依次阅读。
 
+## V 2.5.0 升级指南
+
+本节说明从 2.4.x 升级到 2.5.0 时需要注意的事项。
+
+### 升级要求
+
+| 项目 | 要求 |
+| --- | --- |
+| Erupt | 全部依赖统一升级至 `2.5.0` |
+| Spring Boot | **3.5.16**，与 2.4.x 相同，无需调整 |
+| JDK | 最低 **JDK 17**，无变化 |
+| 数据库 | 无最低版本变化；表结构变更见下文。使用[运行时扩展字段](/zh/modules/erupt-designer#extend-mode)时，数据库账号需具备 `ALTER` 权限 |
+| erupt-cloud | 使用 [erupt-cloud-node-lite](/zh/modules/cloud-node-lite#protocol-v2) 的项目，**先把 Server 升级至 2.5.0，再升级节点**：2.5.0 的轻量节点只与支持协议 v2 的 Server 通信；Spring 版节点与 erupt-sdk 节点不受影响 |
+| erupt-flow / erupt-tenant / erupt-cube | 同步升级至 2.5.0 对应版本 |
+
+### 第一步：修改依赖版本
+
+```xml
+<properties>
+    <erupt.version>2.5.0</erupt.version>
+</properties>
+```
+
+本次升级**没有** artifactId 重命名，2.4.x 的依赖坐标可直接沿用。
+
+### 第二步：按需引入新模块（可选）
+
+| 模块 | artifactId | 用途 |
+| --- | --- | --- |
+| [页面反馈](/zh/modules/erupt-feedback) | `erupt-feedback` | 在页面上点选元素留下反馈，`erupt-spring-boot-starter-all` 已包含 |
+| [身份与访问](/zh/modules/pro/erupt-iam/)（商业） | `erupt-iam` | 密码与登录策略、通行密钥、目录同步、SCIM、字段与数据权限 |
+
+### 破坏性变更与行为变化
+
+#### 1. 列表默认自动查询 <Badge type="warning" text="默认值变化" />
+
+`@Layout(autoQuery)` 默认值由 `false` 改为 `true`：选择、布尔、日期、引用等选择类搜索条件一变化就刷新表格，输入类条件仍需回车或点击查询。数据量大、查询代价高的模型可写 `@Layout(autoQuery = false)`，或在 `app.js` 中以 `autoQuery: false` 对整站关闭。详见 [@Layout](/zh/annotation/layout#autoquery-自动查询)。
+
+#### 2. 重置密码与重置 MFA 需要单独授权 <Badge type="warning" text="需重新授权" />
+
+这两个用户行操作不再随「用户管理」菜单一并授予，而是成为该菜单下的两个按钮菜单。升级后按钮菜单会自动创建，但**已有角色不会自动勾选**：除超级管理员外，原本能重置密码 / MFA 的角色需要在角色管理中重新勾选。详见[重置密码与重置 MFA 的权限](/zh/modules/erupt-upms/user#重置密码与重置-mfa-的权限)。
+
+#### 3. 行级数据权限在写入时同样校验 <Badge type="warning" text="权限收紧" />
+
+新增、修改与单元格编辑后的那一行必须仍在当前用户的数据范围内，不能新增范围之外的数据，也不能把数据改到范围之外；不通过时整个写入回滚。此前依赖「能改出自己范围」的业务流程需要调整。详见[写入时同样校验](/zh/modules/erupt-upms/org-post#写入时同样校验)。
+
+#### 4. 集成与日志类菜单移出「系统管理」
+
+Open API、单点登录、Webhook、分享链接移到新根菜单「集成与开放」，在线用户、登录 / 操作日志、记录版本、评论记录、系统日志移到「审计与日志」。已有角色的授权保持有效，新根目录会自动显示在被授权菜单之上，无需重新授权；对外文档或培训材料中的菜单路径需要更新。自定义模块可用 `EruptUpmsAutoConfiguration.integrationMenu()` / `auditMenu()` 挂载到新根菜单下。详见[菜单管理](/zh/modules/erupt-upms/menu#系统管理、集成与开放、审计与日志)。
+
+#### 5. 移除 Material 皮肤
+
+已选择 Material 皮肤的浏览器、以及 `app.js` 中 `theme.skin: 'material'` 的配置会回退到默认皮肤。新增 Polaris 与 Neon 两套皮肤，Neon 与 Terminal 仅提供深色，不再显示明暗切换。详见[外观](/zh/guide/ui#新增与移除的皮肤)。
+
+#### 6. 站点设置覆盖 `app.js`
+
+erupt-upms 新增[站点设置](/zh/modules/erupt-upms/site-setting)，在后台保存的项会覆盖 `app.js` 中的同名配置，留空则仍使用 `app.js`。升级本身不会改变任何显示；若发现标题、Logo、水印等与 `app.js` 不一致，先检查站点设置中是否有人填写过。
+
+#### 7. erupt-cloud-node-lite 改用协议 v2 <Badge type="warning" text="需同步升级" />
+
+轻量节点以协议 v2 注册：每个调用都需签名，权限、查询条件与记录校验由 Server 完成，节点不再提供 `erupt-power` 回调与明文 Access-Token。连接到不支持 v2 的旧 Server 时，节点会在日志中提示并停止注册，不会回退。详见 [Node Lite 协议 v2](/zh/modules/cloud-node-lite#protocol-v2)。
+
+#### 8. 校验错误一次返回全部字段
+
+保存被拒时，响应新增 `errors` 数组（`[{field, message}]`），`message` 仍是第一条错误，只读取 `message` 的客户端不受影响。详见[一次报告所有出错字段](/zh/advanced/data-proxy-validate#field-errors)。
+
+### 需要留意的默认值变化
+
+| 项目 | 2.4.x | 2.5.0 |
+| --- | --- | --- |
+| `@Layout(autoQuery)` | `false` | `true` |
+| 重置密码 / 重置 MFA | 随「用户管理」菜单授予 | 独立按钮权限 |
+| 行级数据权限 | 只约束读取 | 读取与写入都校验 |
+| 默认皮肤可选值 | 含 `material` | 去掉 `material`，新增 `polaris`、`neon` |
+| AI 会话标题 | 取第一条消息原文 | 由模型生成，`erupt.ai.auto-title: false` 关闭 |
+| H2 标识符引号 | Hibernate 默认 | 未配置 `globally_quoted_identifiers` 时对 H2 自动开启 |
+
+### 数据库变更
+
+::: details 展开表结构变更清单
+> 表结构变更由 JPA / Hibernate 在启动时自动执行，仅当项目禁用了自动 DDL（`spring.jpa.hibernate.ddl-auto=none` 或 `validate`）时才需手动执行。
+
+完整 SQL 见 [2.5.0 更新日志 → 数据库变更](/zh/guide/changelog#数据库变更)，涉及：
+
+- `e_flow`：新增 `actions`、`persist`；`e_flow_instance`：新增 `action`、`commit_error`、`duration_seconds`；`e_flow_instance_approval_task`：新增 `handle_seconds`（引入 erupt-flow 时）
+- `e_cube_dashboard`：新增 `type`，已有行需回填 `DASHBOARD`（引入 erupt-cube 时）
+- `e_tenant_config`：`css`、`js` 改为 `LONGTEXT`，Hibernate 不改已有列类型，需手动执行（引入 erupt-tenant 时）
+- 新表由 Hibernate 自动创建：`e_upms_site_setting`、`e_upms_table_view`；以及新模块的 `e_feedback`、`e_feedback_target`
+- [运行时扩展字段](/zh/modules/erupt-designer#extend-mode)发布时由 erupt 直接对模型表执行 `ALTER TABLE … ADD`，与 `ddl-auto` 无关
+
+:::
+
+### 升级后核查清单
+
+重启后请依次确认：
+
+1. **重置密码 / MFA** —— 需要这两项操作的非超管角色已勾选新的按钮权限（见行为变化 2）
+2. **数据权限** —— 抽查受行级权限约束的角色，新增与修改不会因超出范围被拒（见行为变化 3）
+3. **自动查询** —— 查询代价高的模型已按需关闭 `autoQuery`（见行为变化 1）
+4. **erupt-cloud 项目** —— Server 已先于轻量节点升级至 2.5.0（见行为变化 7）
+5. **禁用了自动 DDL 的项目** —— 确认上述 SQL 已执行，`e_cube_dashboard.type` 与 `e_flow.persist` 已回填
+6. **前端资源缓存** —— 页面异常时强制刷新浏览器缓存
+
 ## V 2.4.0 升级指南
 
 本节说明从 2.3.x 升级到 2.4.0 时需要注意的事项。
@@ -79,7 +182,7 @@ erupt:
 
 #### 5. upms 表新增租户列，唯一约束按租户 <Badge type="warning" text="表结构变化" />
 
-`e_upms_user` / `e_upms_role` / `e_upms_org` / `e_upms_post` 及登录日志、操作日志、评论表新增 `tenant_id` 列（平台为 `'0'`），由 Hibernate `@TenantId` 自动过滤。未使用多租户的项目无感知；自定义 SQL 直接读写这些表时，新增行需带上 `tenant_id = '0'`（列有默认值，不写也可）。SQL 见下文[数据库变更](#数据库变更)。
+`e_upms_user` / `e_upms_role` / `e_upms_org` / `e_upms_post` 及登录日志、操作日志、评论表新增 `tenant_id` 列（平台为 `'0'`），由 Hibernate `@TenantId` 自动过滤。未使用多租户的项目无感知；自定义 SQL 直接读写这些表时，新增行需带上 `tenant_id = '0'`（列有默认值，不写也可）。SQL 见下文[数据库变更](#数据库变更-1)。
 
 #### 6. erupt-tenant 重构：租户用户迁入 upms 表 <Badge type="danger" text="需手动迁移" />
 
@@ -144,7 +247,7 @@ erupt-tenant 不再维护一套独立的租户用户体系：租户的用户、�
 ::: details 展开表结构变更清单
 > 表结构变更由 JPA / Hibernate 在启动时自动执行，仅当项目禁用了自动 DDL（`spring.jpa.hibernate.ddl-auto=none` 或 `validate`）时才需手动执行。
 
-完整 SQL 见 [2.4.0 更新日志 → 数据库变更](/zh/guide/changelog#数据库变更)，涉及：
+完整 SQL 见 [2.4.0 更新日志 → 数据库变更](/zh/guide/changelog#数据库变更-1)，涉及：
 
 - `e_upms_user`、`e_upms_role`、`e_upms_org`、`e_upms_post`：新增 `tenant_id`，唯一约束改为「租户 + 账号 / 编码」
 - `e_upms_login_log`、`e_upms_operate_log`：新增 `tenant_id`
@@ -273,7 +376,7 @@ erupt:
 表结构变更由 JPA / Hibernate 在启动时自动执行，仅当项目禁用了自动 DDL（`spring.jpa.hibernate.ddl-auto=none` 或 `validate`）时才需手动执行。
 :::
 
-完整 SQL 见 [2.3.0 更新日志 → 数据库变更](/zh/guide/changelog#数据库变更-1)，涉及：
+完整 SQL 见 [2.3.0 更新日志 → 数据库变更](/zh/guide/changelog#数据库变更-2)，涉及：
 
 - `e_upms_user`：新增 `mfa_enabled`、`mfa_secret`、`mfa_recovery_codes` 三列
 - `e_generator_class`、`e_generator_field`：新增列（引入 erupt-generator 时）
@@ -418,7 +521,7 @@ erupt:
 表结构变更由 JPA / Hibernate 在启动时自动执行，仅当项目禁用了自动 DDL（`spring.jpa.hibernate.ddl-auto=none` 或 `validate`）时才需手动执行。
 :::
 
-完整 SQL 见 [2.2.0 更新日志 → 数据库变更](/zh/guide/changelog#数据库变更-2)，涉及：
+完整 SQL 见 [2.2.0 更新日志 → 数据库变更](/zh/guide/changelog#数据库变更-3)，涉及：
 
 - `e_remote_host`：引入 [erupt-remote](/zh/modules/erupt-remote) 时新建，由 Hibernate 自动创建
 - `e_ai_canvas_model`：新增表；`e_ai_canvas` 的 `data_type`、`target_model` 两列迁移后删除（引入 erupt-ai-canvas 时）

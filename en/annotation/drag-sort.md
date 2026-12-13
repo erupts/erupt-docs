@@ -2,6 +2,8 @@
 
 `@DragSort` enables row drag-sort on the table via the `@Erupt` annotation. Once a numeric sort field is specified through `field`, table rows can be reordered by dragging, and the result is automatically persisted to that field. When no explicit sort is given, the field is used as the default query sort.
 
+![Row drag sort](/annotation/drag-sort.png)
+
 ## Usage
 
 ```java

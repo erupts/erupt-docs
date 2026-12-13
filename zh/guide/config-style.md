@@ -50,6 +50,9 @@
 | `liquid-glass` | Liquid Glass 液态玻璃皮肤 |
 | `workspace` | Workspace 皮肤 |
 | `classic` | Classic 皮肤 |
+| `terminal` | Terminal 皮肤（只有深色，同时带 `dark`） |
+| `polaris` | Polaris 皮肤 <Badge type="tip" text="v2.5.0+" /> |
+| `neon` | Neon 皮肤（只有深色，同时带 `dark`）<Badge type="tip" text="v2.5.0+" /> |
 | （无皮肤 class） | 默认皮肤 |
 
 ```css

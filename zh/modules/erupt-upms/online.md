@@ -14,6 +14,8 @@
 | IP 地址 / IP 来源 | 来源解析为「国家 \| 省份 \| 城市 \| 运营商」，离线库解析，无网络依赖 |
 | 操作系统 / 浏览器 / 设备类型 | 由 User-Agent 解析 |
 
+![在线用户](/upms/online-user.png)
+
 列表只读且支持导出。
 
 ## 强制下线
@@ -23,3 +25,21 @@
 - 发现异常地区 / 设备登录，先踢下线再处理账号。
 - 修改了某人的角色权限，要求立即生效。
 - 锁定账号后清理其存量会话。同一账号允许多端登录，每个端一条记录，可分别处理。
+
+## 在代码中下线用户 <Badge type="tip" text="v2.5.0+" />
+
+`EruptTokenService.logoutUser(Long uid)` 注销某个用户**全部**在线的 Session，返回注销的数量。它按 Session 中保存的用户 id 查找（id 跨租户唯一，账号不是），适合在用户能访问的范围被收窄时调用——例如收回了某个角色：菜单权限在登录时缓存，不下线的话旧会话会一直保留原来的菜单。
+
+```java
+@Resource
+private EruptTokenService eruptTokenService;
+
+public void revokeRole(Long uid, Long roleId) {
+    // ... 从用户上移除角色
+    eruptTokenService.logoutUser(uid);
+}
+```
+
+:::info 用户被删除后的会话
+Token 的有效期可能比用户本身更长：用户被删除，或在持久化 Session（Redis）下重建了数据库。2.5.0 起这类 Token 的下一次请求会被注销并返回 **401**，前端随即回到登录页；以前这类请求会以 500 报错，页面卡住无法回到登录。
+:::

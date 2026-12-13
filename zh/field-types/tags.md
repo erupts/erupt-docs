@@ -45,6 +45,23 @@ public class MyTagsFetchHandler implements TagsFetchHandler<MyModel> {
 }
 ```
 
+## 绑定数组或列表 <Badge type="tip" text="v2.5.0+" />
+
+TAGS 字段除了 `String`，还可以绑定 `String[]` 或 `List<String>`：值以 JSON 数组传输，`joinSeparator` 不再生效。在 JPA 中用 `@JdbcTypeCode(SqlTypes.JSON)` 把它存为 JSON，由数据库方言决定列类型（`jsonb`、`json`，没有 JSON 类型的数据库则使用字符列）：
+
+```java
+@JdbcTypeCode(SqlTypes.JSON)
+@EruptField(
+    views = @View(title = "技术栈"),
+    edit = @Edit(title = "技术栈", type = EditType.TAGS, search = @Search(false))
+)
+private List<String> stack;
+```
+
+:::warning
+JSON 列不支持 `LIKE`，因此这类字段无法按标签搜索，请设置 `search = @Search(false)`（或不配置 `search`）。
+:::
+
 ## 配置项
 
 ```java

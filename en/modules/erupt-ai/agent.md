@@ -26,6 +26,8 @@ Experts are maintained under **AI Manager → Expert**, and drag-sorting them se
 | Description | What the expert is for |
 | Expert Config | Runtime parameters as JSON: `temperature`, `top_p`, `strictTools` (strict tool calling) and `thinking` (reasoning mode, for models like DeepSeek-R1) |
 
+![New expert](/ai/expert-edit.png)
+
 ## Dynamic prompts
 
 A prompt fixed in the configuration often is not enough — the same expert facing different tenants or differently privileged users needs different context. Implement `EruptPromptHandler` to rewrite the prompt before each conversation; register it as a Spring Bean and it becomes selectable in the expert form:

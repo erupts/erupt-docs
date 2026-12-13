@@ -15,6 +15,8 @@ Compared with sharing someone's account and password, a credential can be revoke
 | Status | Disabling immediately invalidates any issued token |
 | Secret Key | Generated 24-character uppercase string. The list shows only the first and last 4 characters, the rest masked with `*` |
 
+![New Open API](/upms/open-api-edit.png)
+
 ## Secret Management
 
 - The **Update Secret Key** row operation generates a new secret, shows it once in a popup, and invalidates the old one immediately.

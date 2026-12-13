@@ -86,3 +86,36 @@ erupt:
 
 - 字段类型支持：`INPUT`、`TEXTAREA`、`NUMBER`、`DATE`、`BOOLEAN`、`CHOICE`、`MULTI_CHOICE`、`SLIDER`、`RATE`、`COLOR`、`REFERENCE_TREE`、`REFERENCE_TABLE` 等常用类型。
 - 关联字段（`REFERENCE_*`）需要关联到已存在的 Erupt 模型。
+
+## 扩展模式：给代码模型追加字段 <Badge type="tip" text="v2.5.0+" /> {#extend-mode}
+
+设计器除了从零设计模型，还能给**代码里写好的模型**在运行时追加字段，无需改代码、无需重启。模型需在类上标注 `@EruptExtensible`：
+
+```java
+@EruptExtensible
+@Erupt(name = "客户")
+@Table(name = "t_customer")
+@Entity
+public class Customer extends BaseModel {
+    // 代码中声明的字段保持不变
+}
+```
+
+- 有权限的用户会在该模型表格页上看到 **设计** 入口，进入设计器的扩展模式：来自 `@EruptField` 的代码字段只读，追加的字段可编辑、可停用
+- 发布后，追加的字段存放在**模型自身数据表**中新增的扩展列里（列名由系统分配，发布后不再变化），列表、表单、详情、单元格编辑、搜索、排序与 Excel 导入都像注解字段一样读写它们，立即生效
+- 只能追加标量类型（文本、长文本、整数、长整数、小数、布尔、日期、日期时间），关联类字段需要实体映射，只能在代码中定义；长文本使用数据库方言的无长度限制文本类型
+- 表结构**只增不减**：停用或删除已发布的字段只是让它从模型上消失，列和数据保留，重新启用即恢复
+- 追加的字段可导出为注解代码，便于日后移入模型源码
+- 扩展列由 erupt-data-jpa 读写，仅适用于 JPA 模型；未标注 `@EruptExtensible` 的模型不能扩展
+
+以下内置模型已标注 `@EruptExtensible`：
+
+| 模块 | 模型 |
+| --- | --- |
+| erupt-upms | 用户 `EruptUser`、组织 `EruptOrg`、岗位 `EruptPost`、角色 `EruptRole`、字典项 `EruptDictItem` |
+| erupt-ai-dev | 需求 `DevRequirement`、项目 `DevProject` |
+| erupt-ai-rag | 知识库文档 `KnowledgeDocument` |
+
+:::info 由 erupt-iam 提供
+扩展模式的页面是开源设计器，追加字段的保存与发布接口（`/erupt-api/iam/extend`）以及「扩展字段」菜单由商业模块 [erupt-iam](/zh/modules/pro/erupt-iam/#扩展字段) 提供，并依赖 erupt-designer。
+:::

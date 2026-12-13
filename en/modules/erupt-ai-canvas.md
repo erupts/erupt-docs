@@ -48,7 +48,7 @@ Before use, configure at least one working LLM in erupt-ai's **LLM menu** and se
 
 The **Path** column in the list opens a full-screen preview directly (route: `#/fill/ai/canvas/{code}`).
 
-<img src="/ai-canvas/ai-canvas3.png" width="900" alt="A terminal-green styled user card view page">
+<img src="/ai-canvas/ai-canvas3.png" width="900" alt="A terminal-green styled store card view page">
 
 :::tip
 Generated pages call the Erupt data APIs with the **visitor's own login token**, so data permissions always follow the logged-in user — no privilege escalation.

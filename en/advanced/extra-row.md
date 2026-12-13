@@ -2,6 +2,8 @@
 
 Append custom rows to the table via the `extraRow` method of [DataProxy](/en/advanced/data-proxy) — commonly used for totals and summaries.
 
+![Custom row](/advanced/extra-row.png)
+
 ## Bind the DataProxy Interface
 
 ```java

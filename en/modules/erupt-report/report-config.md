@@ -112,10 +112,10 @@ Select the **Drill Down** type in the table column configuration, and a drill-do
 
 Configuration rules:
 
-Write any SQL you like; reference row values with a colon followed by the column name. If you don't want the drill column shown on the page, hide the id column as in the screenshot above.
+Write any SQL you like; reference row values with a colon followed by the column name (in the example below, clicking the city column fills `:city` with that row's city). If the column the drill reads (such as id) shouldn't show on the page, set it to hidden in the column config.
 
 ```sql
-select * from e_upms_menu where id = :id
+select name as store, category, revenue from t_vis_store where city = :city
 ```
 
 Result

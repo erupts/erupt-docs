@@ -113,6 +113,8 @@ private BigDecimal total;
 
 给列声明 `statistic` 后，表格底部出现一行统计栏，显示该列的统计值。统计的范围是**列表查询命中的全部记录**，而不是当前页：搜索条件、`@Filter`、链接树筛选都会影响统计结果，翻页不会。
 
+![列统计栏](/annotation/view-statistic.png)
+
 ```java
 @EruptField(views = @View(title = "金额", statistic = View.Statistic.SUM))
 private BigDecimal amount;

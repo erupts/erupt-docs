@@ -135,6 +135,20 @@ erupt:
 
 > 以上两项仅影响**本地存储**。若实现了 `AttachmentProxy` 且 `isLocalSave()` 返回 `false`，文件不会写入 `upload-path`；但存储路径（含日期目录与文件名）仍由 `keep-upload-file-name` 决定，并作为 `path` 参数传给 `upLoad()`。
 
+## 上传大小上限 <Badge type="tip" text="v2.5.0+" /> {#multipart-limit}
+
+超过 Spring Boot multipart 限制（`spring.servlet.multipart.max-file-size` / `max-request-size`）的文件会在任何上传代码运行之前被 Servlet 容器拒绝，以前只表现为笼统的"上传失败"。2.5.0 起这种情况会以对话框提示**实际生效的上限**（取两者中较小的值，如 `50MB`），与上传规则自身的拒绝提示一致。
+
+这个上限是所有上传的天花板，站点设置或 `@AttachmentType(size)` 中设置的更大值都无法超过它，需要上传大文件时请同时调大：
+
+```yaml
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+```
+
 ## 接口说明
 
 ### `@EruptAttachmentUpload` 注解

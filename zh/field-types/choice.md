@@ -82,6 +82,34 @@ public class CityFetchHandler implements ChoiceFetchHandler<MyModel> {
 - 通过 `@ChoiceType(dependField = "province")` 声明监听的联动字段
 :::
 
+### 子表行跟随主表字段 <Badge type="tip" text="2.5.0+" /> {#parent-depend}
+
+一对多子表（`TAB_TABLE_ADD`）里某一行的选项，也可以跟随**子表所在表单**的字段：在字段名前加 `ChoiceType.PARENT`（即 `$parent.`），并重写带 `parent` 参数的 `fetchFilter`，`parent` 是主表单当前的对象：
+
+```java
+// 明细行的「产品」随订单的「门店」过滤
+@EruptField(edit = @Edit(title = "产品", type = EditType.CHOICE,
+        choiceType = @ChoiceType(fetchHandler = ProductFetch.class, dependField = ChoiceType.PARENT + "store")))
+private String product;
+```
+
+```java
+public class ProductFetch implements ChoiceFetchHandler<OrderItem> {
+
+    @Override
+    public List<VLModel> fetch(String[] params) {
+        return productService.all();
+    }
+
+    @Override
+    public List<VLModel> fetchFilter(OrderItem item, Object parent, String[] params) {
+        return parent instanceof Order order ? productService.ofStore(order.getStore()) : List.of();
+    }
+}
+```
+
+主表单的该字段变化时，每一行的选项随之刷新；服务端[校验选项](#服务端选项校验)时同样带上主表单。`choice-item-filter` 等组件接口的请求体中，主表单以 `$parent: {erupt, data}` 随行数据一起提交。
+
 ## 字典选项
 
 `erupt-upms` 内置了两个基于**字典管理**的 `ChoiceFetchHandler` 实现，无需自行编写 Handler 即可将字典项作为下拉选项，通过 `fetchHandlerParams` 传入字典编码：

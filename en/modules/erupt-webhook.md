@@ -26,7 +26,7 @@ Deliveries are fired by the data pipeline's events (`EruptAddEvent` / `EruptEdit
 
 ![New webhook subscription](/webhook/webhook-edit.png)
 
-**System Management → Webhook → Add**; one record is one subscription:
+**Integrations → Webhook → Add**; one record is one subscription:
 
 | Field | Description |
 | --- | --- |
