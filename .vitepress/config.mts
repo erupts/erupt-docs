@@ -43,8 +43,9 @@ export default withMermaid(defineConfig({
                 repoURL: 'https://github.com/erupts/erupt-docs',
             }),
             GitChangelogMarkdownSection({
-                // iframe 嵌入页、API 接口页不需要贡献者 / 页面历史区块
+                // iframe 嵌入页、API 接口页不需要页面历史区块
                 exclude: (id: string) => id.includes('/embed/') || id.includes('/api/'),
+                sections: {disableContributors: true},
             }),
         ],
         build: {

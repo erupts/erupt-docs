@@ -100,7 +100,7 @@ Use these (not `:::tips` — that's invalid):
 The theme entry is `.vitepress/theme/index.ts`, extending the default theme, with custom CSS at
 `.vitepress/theme/custom.css` and the Vue components `EruptHome.vue`, `EruptArch.vue` and `Floating.vue` beside it.
 The `@nolebase/vitepress-plugin-enhanced-readabilities` plugin adds a reading-width toggle to the nav bar (full width by
-default); the other nolebase plugins add the git changelog / contributors section (switched off for `/embed/` and
+default); the other nolebase plugins add the git changelog section (contributors section disabled; switched off for `/embed/` and
 `/api/` pages in `config.mts`), inline link previews and targeted-heading highlight. Images in page content open in
 `medium-zoom`, except images inside a link. `vitepress-openapi/dist/style.css` must stay imported after the nolebase
 styles.
