@@ -26,8 +26,8 @@ erupt:
 {
   "mcpServers": {
     "erupt": {
-      "type": "sse",
-      "url": "http://localhost:9999/mcp/sse",
+      "type": "http",
+      "url": "http://localhost:9999/mcp",
       "headers": {
         "Authorization": "Bearer {{your secret}}"
       }
@@ -37,7 +37,7 @@ erupt:
 ```
 
 :::warning Endpoints
-The SSE endpoint is `/mcp/sse`; the JSON-RPC message endpoint is `/mcp` (POST). If your client appends `/sse` automatically, `http://localhost:9999/mcp` also works.
+Point `url` at the JSON-RPC message endpoint `/mcp` (POST) and use `"type": "http"`; this configuration is verified with Claude Code. `/mcp/sse` only streams the server info and keep-alive pings, so do not use it: the earlier `"type": "sse"` with `/mcp/sse` does not connect in Claude Code.
 :::
 
 The Authorization value can be generated from the Open API menu — it corresponds to the "Secret Key" column. Keep it safe and do not expose it.
