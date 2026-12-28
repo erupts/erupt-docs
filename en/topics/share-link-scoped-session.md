@@ -48,7 +48,7 @@ The point of the third: the session is a real session going through the same int
 
 One row of `EruptShareLink` (table `e_share_link`) is one link. Every field is an `@EruptField`, so the admin UI is generated from annotations:
 
-- `code`: 22 random alphanumerics (`CODE_LENGTH = 22`), the only secret in the URL;
+- `code`: 12 random alphanumerics (`CODE_LENGTH = 12`), the only secret in the URL;
 - type: `FORM` (anyone may submit) or `PAGE` (anyone may read a tpl page);
 - a required `expireTime`; optional `maxVisits`, optional password, an `enabled` switch;
 - the password is stored only as a salted SHA-512 digest, **with the link code as salt**, so equal passwords never share a digest; the form's password field is `@Transient`, so the digest never reaches the browser;
@@ -132,7 +132,7 @@ We have not tested these products item by item. The middle column lists **questi
 |---|---|---|
 | Where public-fill permissions come from | Jiandaoyun, Mingdao, Yida: is a public form on the same role system as the app? | Issuer's permission is the ceiling, checked by `verifyTarget` at creation |
 | Access limits | Can expiry, count and password be combined, and can a link be switched off instantly? | `expireTime` required; `maxVisits`, password, `enabled` optional; disabling logs out issued sessions |
-| Brute force | Are link codes and passwords rate limited per source? | 22-char random code; per-IP limit, 20 per 10 minutes by default |
+| Brute force | Are link codes and passwords rate limited per source? | 12-char random code; per-IP limit, 20 per 10 minutes by default |
 | New endpoints public by default? | When the platform adds an API, does the anonymous channel need re-auditing? | 403 by default; `FORM_ROUTES` needs an explicit row |
 | Where data goes | Which table holds submissions? | The target erupt's own table, `DataProxy` hooks fire as usual |
 
