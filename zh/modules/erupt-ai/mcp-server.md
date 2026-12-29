@@ -26,8 +26,8 @@ erupt:
 {
   "mcpServers": {
     "erupt": {
-      "type": "sse",
-      "url": "http://localhost:9999/mcp/sse",
+      "type": "http",
+      "url": "http://localhost:9999/mcp",
       "headers": {
         "Authorization": "Bearer {{your secret}}"
       }
@@ -37,7 +37,7 @@ erupt:
 ```
 
 :::warning 端点说明
-SSE 端点为 `/mcp/sse`，JSON-RPC 消息端点为 `/mcp`（POST）。若客户端会自动补全 `/sse`，则填写 `http://localhost:9999/mcp` 也可以。
+`url` 填 JSON-RPC 消息端点 `/mcp`（POST），`type` 用 `http`；以上配置在 Claude Code 中实测可连。`/mcp/sse` 只推送初始化信息和心跳，不要填它：`"type": "sse"` 加 `/mcp/sse` 的旧写法在 Claude Code 里连不上。
 :::
 
 Authorization 可进入 Open API 菜单生成，值对应"秘钥"列，请注意妥善保管切勿泄露。
