@@ -8,6 +8,36 @@ Claw's capability boundaries are determined by role. Administrators naturally ha
 
 In the erupt-ai role management interface, check the available Tools for each role and configure a dedicated system prompt. Changes take effect immediately without a restart. See [Authorize Tools by Role](/en/modules/erupt-ai/tool-auth).
 
+## Confirmation Before a Change <Badge type="tip" text="v2.7.0+" />
+
+In the web chat, a button appears in the conversation before the AI changes data, and nothing runs until you click it. Cancelling, closing the page or not answering within 5 minutes means it does not run. The button comes from the system: it says which records are affected and which fields would be emptied, and shows a command in full. With `erupt-security`, the values before and after an edit are kept in the operation log (up to about 300 characters each); a deletion is logged by record ID only, not by content.
+
+The data is validated before you are asked, so you are not asked about what would be refused. `DataProxy#validate` of the model therefore runs once more, before the confirmation: only check in it, do not write data or send notices there.
+
+Several records added or edited at once take one confirmation, and if one of them is refused none is saved (except for models of a cloud node or another data source, where those written before the failure stay).
+
+What needs a confirmation: adding, editing and deleting records, row operations, revision rollback, shell commands, writing, moving or deleting files, changing skills, sending notices, calling external agents, and external MCP tools that do not declare themselves read-only (`readOnlyHint`).
+
+:::warning No confirmation where there is no page
+Over MCP, Feishu, DingTalk and in scheduled tasks nothing is asked: the change runs directly and is logged. Control which tools these entries may use with role authorization.
+:::
+
+With `erupt-security`, changes that ran, were cancelled or were refused are all written to the operation log:
+
+- The operation log records the values before and after, which may contain personal information. Open the log menu only to the administrators who need it.
+- For files, notices and external tools only the target and the length of the content are logged, not the content.
+- Secrets in commands are masked in their common forms, but not every form can be recognized. Do not let the AI write passwords or keys in a command.
+
+Add `@AiConfirm` to a `@Tool` method of your own and it is confirmed first as well:
+
+```java
+@Tool("Close an order")
+@AiConfirm(value = AiConfirm.Action.OPERATE, title = "The AI wants to close an order")
+public String closeOrder(@P("Order number") String orderNo) {
+    ...
+}
+```
+
 ## @Tools Reference Table
 
 The following lists all built-in `@Tool` entries in Erupt AI Claw. They can be selectively authorized in the role configuration interface.
