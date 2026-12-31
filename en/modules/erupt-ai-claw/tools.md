@@ -8,7 +8,7 @@ Claw's capability boundaries are determined by role. Administrators naturally ha
 
 In the erupt-ai role management interface, check the available Tools for each role and configure a dedicated system prompt. Changes take effect immediately without a restart. See [Authorize Tools by Role](/en/modules/erupt-ai/tool-auth).
 
-## Confirmation Before a Change <Badge type="tip" text="v2.7.0+" />
+## Confirmation Before a Change <Badge type="tip" text="v2.6.0+" />
 
 In the web chat, a button appears in the conversation before the AI changes data, and nothing runs until you click it. Cancelling, closing the page or not answering within 5 minutes means it does not run. The button comes from the system: it says which records are affected and which fields would be emptied, and shows a command in full. With `erupt-security`, the values before and after an edit are kept in the operation log (up to about 300 characters each); a deletion is logged by record ID only, not by content.
 
