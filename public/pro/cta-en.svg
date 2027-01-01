@@ -20,7 +20,7 @@
 
   <!-- title / subtitle -->
   <text x="122" y="60" font-family="'Space Grotesk', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="800" fill="#2B2827">Erupt Pro Commercial Modules</text>
-  <text x="122" y="92" font-family="'Space Grotesk', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B6560">Full source · One-time purchase · Lifetime upgrades · Tech support · No commercial limits</text>
+  <text x="122" y="92" font-family="'Space Grotesk', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6B6560">Full source · One-time purchase · Tech support · Commercial use allowed</text>
 
   <!-- pixel decorations -->
   <rect x="600" y="28" width="10" height="10" fill="#3BC4E8" stroke="#2B2827" stroke-width="2"/>

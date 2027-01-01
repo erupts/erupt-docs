@@ -5,9 +5,9 @@ One codebase serving many enterprise customers: every tenant has its own users, 
 erupt-tenant does not wrap a separate "tenant system" around your app — it makes **erupt-upms itself multi-tenant**: users, roles, organizations, posts and logs share the platform's tables and are isolated per tenant by the framework through a `tenant_id` column. The tenant backend uses erupt's native user, role and organization pages, and the platform's existing capabilities (single sign-on, notices, approval flows, reports, metrics) work inside tenants as-is.
 
 :::tip Commercial Module
-**Includes**: Full source code · All future version upgrades · Technical support · Priority Erupt-related support · Reasonable feature requests implemented for free · Continuous capability iteration
-**License**: No License restrictions · Reusable across projects · No commercial restrictions
-**Limitation**: Redistribution and secondary open-sourcing are prohibited
+**Includes**: Full source code · New versions free forever (update frequency and years of maintenance not guaranteed) · Technical support · Priority Erupt-related support · Reasonable feature requests get priority consideration
+**License**: No license key needed · Reusable across projects · Commercial use allowed
+**Limitation**: Redistribution and secondary open-sourcing are prohibited; deliver only the compiled product to clients, not the module source
 :::
 
 <a href="https://www.erupt.xyz/?utm_source=docs&utm_medium=banner&utm_campaign=pro#!/pro" target="_blank">
@@ -138,15 +138,15 @@ Open-source erupt's UPMS already carries the tenant column and tenant isolation,
 After payment, provide your GitHub username and the author adds you as a collaborator on the private repository `erupts/erupt-tenant`. You can clone, build and reference it directly, and you receive an integration guide.
 
 **Q3 · Are future upgrades charged?**
-No. One purchase gives you the current and all future versions. The private repository's master is continuously updated — just git pull.
+No. New versions of a purchased module are free forever, at no extra charge; update frequency and years of maintenance are not guaranteed. Run `git pull` in the private repository to get a new version.
 
 **Q4 · Project count / commercial use / transfer?**
-- **Reusable across projects**: internal company projects and outsourced projects, deploy as many as you like
-- **No commercial restrictions**: usable in commercial products (including reselling your finished product, but not the erupt-tenant source itself)
+- **Reusable across projects**: Use it in any number of internal projects, and in any number of projects you build for clients. Deliver only the compiled product, not the module source; a client who needs the source buys their own license
+- **Commercial use allowed**: usable in commercial products (including reselling your finished product, but not the erupt-tenant source itself)
 - **Transfer**: no secondary open-sourcing or source redistribution; a company rename or change of entity can apply for a license transfer
 
 **Q5 · Trial / refund?**
-The [online demo](https://demo.erupt.xyz/#/passport/tenant) has every feature enabled — please evaluate it thoroughly first. Delivery is complete once repository access is granted; no refunds after that.
+The [online demo](https://demo.erupt.xyz/#/passport/tenant) has every feature enabled — please evaluate it thoroughly first. No refunds once repository access is granted, except for quality issues or where the law provides otherwise.
 
 ---
 

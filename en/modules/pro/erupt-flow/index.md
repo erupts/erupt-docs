@@ -3,9 +3,9 @@
 A general-purpose workflow engine solution with full support for process configuration, process initiation, process approval, and process notifications. Zero frontend code to define process nodes. Combined with a DingTalk-style visual workflow designer, quickly build enterprise-grade workflow systems. Erupt can serve as both a workflow form engine and a workflow configuration platform.
 
 :::tip Commercial Module
-**Includes**: Full source code · All future version upgrades · Technical support · Priority Erupt-related support · Reasonable feature requests implemented for free · Continuous capability iteration
-**License**: No License restrictions · Multi-project reuse allowed · No commercial restrictions
-**Limitation**: Redistribution and secondary open-sourcing are prohibited
+**Includes**: Full source code · New versions free forever (update frequency and years of maintenance not guaranteed) · Technical support · Priority Erupt-related support · Reasonable feature requests get priority consideration
+**License**: No license key needed · Multi-project reuse allowed · Commercial use allowed
+**Limitation**: Redistribution and secondary open-sourcing are prohibited; deliver only the compiled product to clients, not the module source
 :::
 
 <a href="https://www.erupt.xyz/?utm_source=docs&utm_medium=banner&utm_campaign=pro#!/pro" target="_blank">
@@ -84,15 +84,15 @@ Open-source Erupt provides basic CRUD and form capabilities. erupt-flow is a com
 After payment, provide your GitHub username. The author will add you as a collaborator to the private repository `erupt-io/erupt-flow`. You can clone the source code directly, compile locally, and reference as needed. See [Quick Start](/en/modules/pro/erupt-flow/quick-start) for integration steps.
 
 **Q3 · Do I need to pay again for future version upgrades?**
-No. One-time purchase = you have access to the current and all future versions. The private repository's master branch is continuously updated; just `git pull`.
+No. New versions of a purchased module are free forever, at no extra charge; update frequency and years of maintenance are not guaranteed. Run `git pull` in the private repository to get a new version.
 
 **Q4 · What about project count / commercial use / reselling?**
-- **Multi-project reuse allowed**: Deploy in as many internal or outsourced projects as you like
-- **No commercial restrictions**: Can be used in commercial products (including selling your finished product, but you may not sell the erupt-flow source code itself)
+- **Multi-project reuse allowed**: Use it in any number of internal projects, and in any number of projects you build for clients. Deliver only the compiled product, not the module source; a client who needs the source buys their own license
+- **Commercial use allowed**: Can be used in commercial products (including selling your finished product, but you may not sell the erupt-flow source code itself)
 - **Reselling**: Redistribution and secondary open-sourcing are prohibited; company name or entity changes can apply for license migration
 
 **Q5 · Trial / Refunds?**
-The [online demo](https://demo.erupt.xyz) has all features available (username `flow` / password `flow`). We recommend fully exploring it first. Once repository access is granted, delivery is considered complete and refunds are no longer supported.
+The [online demo](https://demo.erupt.xyz) has all features available (username `flow` / password `flow`). We recommend fully exploring it first. No refunds once repository access is granted, except for quality issues or where the law provides otherwise.
 
 ---
 

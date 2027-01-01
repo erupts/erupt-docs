@@ -3,9 +3,9 @@
 Inspired by Google Looker's semantic layer concept, built as a professional-grade big data analytics solution for the Java ecosystem. Data engineers focus on model construction; data analysts complete visualizations self-service based on the semantic layer — no multi-party collaboration required. Define semantic models in YAML / JSON or Java annotations, build visualizations with drag-and-drop, ready to use out of the box.
 
 :::tip Commercial Module
-**Includes**: Full source code · All future version upgrades · Technical support · Priority Erupt-related support · Reasonable feature requests implemented for free · Continuous capability iteration
-**License**: No License restrictions · No project count limits · No commercial restrictions
-**Limitation**: Redistribution and secondary open-sourcing are prohibited
+**Includes**: Full source code · New versions free forever (update frequency and years of maintenance not guaranteed) · Technical support · Priority Erupt-related support · Reasonable feature requests get priority consideration
+**License**: No license key needed · No project count limits · Commercial use allowed
+**Limitation**: Redistribution and secondary open-sourcing are prohibited; deliver only the compiled product to clients, not the module source
 :::
 
 <a href="https://www.erupt.xyz/?utm_source=docs&utm_medium=banner&utm_campaign=pro#!/pro" target="_blank">
@@ -250,15 +250,15 @@ Both can be used independently or together (chart serves developers, cube serves
 After payment, provide your GitHub username. The author will add you as a collaborator to the private repository `erupts/erupt-cube`. You can clone the source code directly, compile locally, reference as needed, and will receive an integration document.
 
 **Q4 · Do I need to pay again for future version upgrades?**
-No. One-time purchase = you have access to the current and all future versions. The private repository's master branch is continuously updated; just `git pull`.
+No. New versions of a purchased module are free forever, at no extra charge; update frequency and years of maintenance are not guaranteed. Run `git pull` in the private repository to get a new version.
 
 **Q5 · What about project count / commercial use / reselling?**
-- **No project count limits**: Deploy in as many internal or outsourced projects as you like
-- **No commercial restrictions**: Can be used in commercial products (including selling your finished product, but you may not sell the erupt-cube source code itself)
+- **No project count limits**: Use it in any number of internal projects, and in any number of projects you build for clients. Deliver only the compiled product, not the module source; a client who needs the source buys their own license
+- **Commercial use allowed**: Can be used in commercial products (including selling your finished product, but you may not sell the erupt-cube source code itself)
 - **Reselling**: Redistribution and secondary open-sourcing are prohibited; company name or entity changes can apply for license migration
 
 **Q6 · Trial / Refunds?**
-The [online demo](https://demo.erupt.xyz) has all features available (username `cube` / password `cube`). We recommend fully exploring it first. Once repository access is granted, delivery is considered complete and refunds are no longer supported.
+The [online demo](https://demo.erupt.xyz) has all features available (username `cube` / password `cube`). We recommend fully exploring it first. No refunds once repository access is granted, except for quality issues or where the law provides otherwise.
 
 ---
 

@@ -20,7 +20,7 @@
 
   <!-- title / subtitle -->
   <text x="122" y="60" font-family="'Space Grotesk', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="24" font-weight="800" fill="#2B2827">Erupt Pro 商业模块</text>
-  <text x="122" y="92" font-family="'Space Grotesk', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" fill="#6B6560">完整源码 · 一次买断 · 全版本升级 · 技术支持 · 无商用限制</text>
+  <text x="122" y="92" font-family="'Space Grotesk', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" fill="#6B6560">完整源码 · 一次买断 · 技术支持 · 可商用</text>
 
   <!-- pixel decorations -->
   <rect x="560" y="28" width="10" height="10" fill="#3BC4E8" stroke="#2B2827" stroke-width="2"/>
