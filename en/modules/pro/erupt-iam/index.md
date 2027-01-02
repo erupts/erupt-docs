@@ -5,9 +5,9 @@ erupt-iam layers identity and access governance on top of the open-source erupt-
 > Minimum version: **2.5.0** (erupt-iam is first released with 2.5.0)
 
 :::tip Commercial Module
-**Includes**: Full source code · All future version upgrades · Technical support · Priority Erupt-related support · Reasonable feature requests implemented for free · Continuous capability iteration
-**License**: No License restrictions · Reusable across projects · No commercial restrictions
-**Limitation**: Redistribution and secondary open-sourcing are prohibited
+**Includes**: Full source code · New versions free forever (update frequency and years of maintenance not guaranteed) · Technical support · Priority Erupt-related support · Reasonable feature requests get priority consideration
+**License**: No license key needed · Reusable across projects · Commercial use allowed
+**Limitation**: Redistribution and secondary open-sourcing are prohibited; deliver only the compiled product to clients, not the module source
 :::
 
 <a href="https://www.erupt.xyz/?utm_source=docs&utm_medium=banner&utm_campaign=pro#!/pro" target="_blank">
